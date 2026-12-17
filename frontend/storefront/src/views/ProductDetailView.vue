@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { apiClient, imageUrl } from '../api/client'
 import ImageLightbox from '../components/ImageLightbox.vue'
 import PriceTag from '../components/PriceTag.vue'
+import { useCartStore } from '../stores/cart'
 import { useOrderDraftStore } from '../stores/orderDraft'
 import { useToastStore } from '../stores/toast'
 import type { ProductDetail } from '../types'
@@ -11,10 +12,12 @@ import type { ProductDetail } from '../types'
 const route = useRoute()
 const router = useRouter()
 const orderDraft = useOrderDraftStore()
+const cart = useCartStore()
 const toast = useToastStore()
 const product = ref<ProductDetail | null>(null)
 const error = ref<string | null>(null)
 const addedFlash = ref(false)
+const quantity = ref(1)
 
 const lightboxVisible = ref(false)
 const lightboxIndex = ref(0)
@@ -67,6 +70,21 @@ function addToOrderDraft() {
     addedFlash.value = false
   }, 1200)
   toast.show('已加入訂購清單 ✓', { label: '前往結帳', to: '/order' })
+}
+
+const stockLeft = computed(() => product.value?.stock_quantity ?? 0)
+const soldOut = computed(() => stockLeft.value <= 0)
+
+function addToCart() {
+  if (!product.value || soldOut.value) return
+  const qty = Math.min(Math.max(Math.floor(Number(quantity.value)) || 1, 1), stockLeft.value)
+  cart.addItem(product.value.id, qty)
+  quantity.value = 1
+  addedFlash.value = true
+  setTimeout(() => {
+    addedFlash.value = false
+  }, 1200)
+  toast.show('已加入購物車 ✓', { label: '前往結帳', to: '/order' })
 }
 
 onMounted(async () => {
@@ -138,6 +156,31 @@ onMounted(async () => {
             </li>
           </ul>
           <p class="mt-1 text-xs text-taupe">實際規格選擇請於前往訂購頁時進行。</p>
+        </div>
+
+        <div v-if="product.track_stock" class="mt-6">
+          <p v-if="soldOut" class="text-sm font-medium text-red-500">已售完</p>
+          <p v-else class="text-sm text-taupe">剩 {{ stockLeft }} 件</p>
+          <div class="mt-2 flex items-center gap-3">
+            <input
+              v-model.number="quantity"
+              type="number"
+              min="1"
+              :max="stockLeft"
+              :disabled="soldOut"
+              aria-label="數量"
+              class="w-20 rounded-lg border border-beige px-2 py-2 text-sm focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta disabled:bg-beige/40"
+            />
+            <button
+              type="button"
+              :disabled="soldOut"
+              class="rounded-full bg-terracotta px-6 py-2 font-medium text-white transition hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:bg-taupe/40 disabled:hover:bg-taupe/40"
+              @click="addToCart"
+            >
+              {{ soldOut ? '已售完' : addedFlash ? '已加入!' : '加入購物車' }}
+            </button>
+          </div>
+          <p class="mt-2 text-xs text-taupe">此商品為現貨,不需選布料,加入購物車後即可直接下單。</p>
         </div>
 
         <button
