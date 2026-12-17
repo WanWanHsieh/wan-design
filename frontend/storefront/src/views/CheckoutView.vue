@@ -439,28 +439,28 @@ async function handleSubmit() {
 <template>
   <main class="mx-auto max-w-3xl px-4 py-10">
     <h1 class="mb-6 flex items-center gap-2 text-2xl font-bold text-brown">
-      <span aria-hidden="true">🪡</span>訂購清單
+      訂購清單
     </h1>
 
     <div
       v-if="result"
-      class="rounded-2xl border border-sage/30 bg-sage/10 p-6 shadow-[0_2px_10px_rgba(180,140,110,0.12)]"
+      class="rounded border border-sage/30 bg-sage/10 p-6"
     >
       <p class="flex items-center gap-2 text-lg font-bold text-sage-dark">
-        <span aria-hidden="true">🎉</span>訂單已送出！
+        訂單已送出！
       </p>
       <p class="mt-2 text-sm text-brown/80">訂單編號：{{ result.order_no }}</p>
       <p class="mt-1 text-sm text-brown/80">
         {{ result.customer_name }} 您好，請主動加入下方官方 LINE 聯繫小幫手，確認訂單與付款方式。
       </p>
 
-      <div class="mt-4 rounded-xl border border-terracotta/30 bg-white/70 p-3 text-sm text-brown">
-        <p class="font-medium">📱 訂購完成後，請加入官方 LINE 與小編確認訂單</p>
+      <div class="mt-4 rounded border border-terracotta/30 bg-white/70 p-3 text-sm text-brown">
+        <p class="font-medium">訂購完成後，請加入官方 LINE 與小編確認訂單</p>
         <a
           href="https://line.me/R/ti/p/@894onjvt?from=page&searchId=894onjvt"
           target="_blank"
           rel="noopener noreferrer"
-          class="mt-2 inline-block rounded-full bg-[#06C755] px-4 py-1.5 text-sm font-medium text-white transition hover:opacity-90"
+          class="mt-2 inline-block rounded bg-[#06C755] px-4 py-1.5 text-sm font-medium text-white transition hover:opacity-90"
         >
           加入 LINE 好友（ID:@894onjvt）
         </a>
@@ -470,20 +470,20 @@ async function handleSubmit() {
         <div
           v-for="item in result.items"
           :key="item.id"
-          class="flex items-center gap-3 rounded-xl bg-white/70 p-2 text-sm"
+          class="flex items-center gap-3 rounded bg-white/70 p-2 text-sm"
         >
           <img
             v-if="item.product_thumbnail"
             :src="imageUrl(item.product_thumbnail)"
             loading="lazy"
-            class="h-12 w-12 flex-none cursor-zoom-in rounded-lg border border-beige object-cover"
+            class="h-12 w-12 flex-none cursor-zoom-in rounded border border-beige object-cover"
             @click="openLightbox(item.product_image ?? item.product_thumbnail!, item.product_name_snapshot)"
           />
           <img
             v-if="item.material_thumbnail"
             :src="imageUrl(item.material_thumbnail)"
             loading="lazy"
-            class="h-12 w-12 flex-none cursor-zoom-in rounded-lg border border-beige object-cover"
+            class="h-12 w-12 flex-none cursor-zoom-in rounded border border-beige object-cover"
             @click="openLightbox(item.material_image ?? item.material_thumbnail!, item.material_name_snapshot ?? '')"
           />
           <span class="text-brown">
@@ -501,13 +501,13 @@ async function handleSubmit() {
       <div class="mt-4 flex gap-3">
         <RouterLink
           to="/instock"
-          class="inline-block rounded-full border border-terracotta px-4 py-1.5 text-sm text-terracotta transition hover:bg-terracotta-light"
+          class="inline-block rounded border border-terracotta px-4 py-1.5 text-sm text-terracotta transition hover:bg-terracotta-light"
         >
           繼續選購現貨商品
         </RouterLink>
         <RouterLink
           to="/"
-          class="inline-block rounded-full border border-terracotta px-4 py-1.5 text-sm text-terracotta transition hover:bg-terracotta-light"
+          class="inline-block rounded border border-terracotta px-4 py-1.5 text-sm text-terracotta transition hover:bg-terracotta-light"
         >
           繼續選購訂製商品
         </RouterLink>
@@ -520,7 +520,7 @@ async function handleSubmit() {
 
       <div
         v-else-if="!hasAnyItems"
-        class="rounded-2xl border border-beige bg-white p-6 text-center text-taupe shadow-[0_2px_10px_rgba(180,140,110,0.08)]"
+        class="rounded border border-beige bg-white p-6 text-center text-taupe"
       >
         還沒有加入任何商品，
         <RouterLink to="/" class="text-terracotta hover:underline">去看看訂製商品</RouterLink>
@@ -529,13 +529,13 @@ async function handleSubmit() {
       </div>
 
       <form v-else class="space-y-8" @submit.prevent="handleSubmit">
-        <section class="rounded-2xl border border-beige bg-white p-5 shadow-[0_2px_10px_rgba(180,140,110,0.08)]">
+        <section class="rounded border border-beige bg-white p-5">
           <div class="mb-3 flex items-center justify-between">
             <h2 class="font-bold text-brown">現貨商品</h2>
             <button
               v-if="cartRows.length > 0"
               type="button"
-              class="rounded-full border border-taupe/40 px-3 py-1 text-sm text-taupe transition hover:border-red-400 hover:text-red-500"
+              class="rounded border border-taupe/40 px-3 py-1 text-sm text-taupe transition hover:border-red-400 hover:text-red-500"
               @click="handleClearCart"
             >
               清空現貨
@@ -549,14 +549,14 @@ async function handleSubmit() {
           <div
             v-for="row in cartRows"
             :key="row.product.id"
-            class="mb-3 flex flex-col gap-3 rounded-xl border border-beige bg-cream/60 p-3 sm:flex-row sm:items-center"
+            class="mb-3 flex flex-col gap-3 rounded border border-beige bg-cream/60 p-3 sm:flex-row sm:items-center"
           >
             <div class="flex items-center gap-3">
               <img
                 v-if="row.product.primary_thumbnail ?? row.product.primary_image"
                 :src="imageUrl(row.product.primary_thumbnail ?? row.product.primary_image!)"
                 loading="lazy"
-                class="h-14 w-14 flex-none rounded-lg border border-beige object-cover"
+                class="h-14 w-14 flex-none rounded border border-beige object-cover"
               />
               <div class="flex-1 sm:w-40 sm:flex-none">
                 <p class="text-sm font-medium text-brown">{{ row.product.name }}</p>
@@ -579,7 +579,7 @@ async function handleSubmit() {
                 type="number"
                 min="1"
                 :max="row.product.stock_quantity"
-                class="w-16 rounded-lg border border-beige px-2 py-1 text-sm focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+                class="w-16 rounded border border-beige px-2 py-1 text-sm focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
                 @change="updateCartQuantity(row.product.id, Number(($event.target as HTMLInputElement).value))"
               />
               <span class="text-right text-sm text-brown">NT$ {{ row.product.effective_price * row.item.quantity }}</span>
@@ -590,21 +590,21 @@ async function handleSubmit() {
           </div>
         </section>
 
-        <section class="rounded-2xl border border-beige bg-white p-5 shadow-[0_2px_10px_rgba(180,140,110,0.08)]">
+        <section class="rounded border border-beige bg-white p-5">
           <div class="mb-3 flex items-center justify-between">
             <h2 class="font-bold text-brown">訂製商品（需選規格/布料）</h2>
             <div class="flex gap-2">
               <button
                 v-if="lineItems.length > 0"
                 type="button"
-                class="rounded-full border border-taupe/40 px-3 py-1 text-sm text-taupe transition hover:border-red-400 hover:text-red-500"
+                class="rounded border border-taupe/40 px-3 py-1 text-sm text-taupe transition hover:border-red-400 hover:text-red-500"
                 @click="clearLineItems"
               >
                 清空訂製
               </button>
               <button
                 type="button"
-                class="rounded-full border border-terracotta px-3 py-1 text-sm text-terracotta transition hover:bg-terracotta-light"
+                class="rounded border border-terracotta px-3 py-1 text-sm text-terracotta transition hover:bg-terracotta-light"
                 @click="addLineItem"
               >
                 + 新增訂製項目
@@ -616,14 +616,14 @@ async function handleSubmit() {
             v-for="(item, index) in lineItems"
             :key="index"
             :ref="(el) => setLineItemRef(el as Element | null, index)"
-            class="mb-3 flex flex-wrap items-end gap-3 rounded-xl border border-beige bg-cream/60 p-4"
+            class="mb-3 flex flex-wrap items-end gap-3 rounded border border-beige bg-cream/60 p-4"
           >
             <label class="block w-full text-sm text-brown sm:w-36">
               商品分類
               <select
                 v-model="item.topCategoryId"
                 required
-                class="mt-1 w-full rounded-lg border border-beige bg-white px-2 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+                class="mt-1 w-full rounded border border-beige bg-white px-2 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
                 @change="handleTopCategoryChange(item)"
               >
                 <option :value="null" disabled>請選擇</option>
@@ -637,14 +637,14 @@ async function handleSubmit() {
                   v-if="productThumbnail(item.productId)"
                   :src="imageUrl(productThumbnail(item.productId)!)"
                   loading="lazy"
-                  class="h-10 w-10 flex-none cursor-zoom-in rounded-lg border border-beige object-cover"
+                  class="h-10 w-10 flex-none cursor-zoom-in rounded border border-beige object-cover"
                   @click.stop.prevent="openLightbox(productFullImage(item.productId)!, '商品預覽')"
                 />
                 <select
                   v-model="item.productId"
                   required
                   :disabled="!item.topCategoryId"
-                  class="w-full rounded-lg border border-beige bg-white px-2 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta disabled:bg-beige/40"
+                  class="w-full rounded border border-beige bg-white px-2 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta disabled:bg-beige/40"
                   @change="handleProductChange(item)"
                 >
                   <option :value="null" disabled>{{ item.topCategoryId ? '請選擇' : '請先選分類' }}</option>
@@ -662,7 +662,7 @@ async function handleSubmit() {
               <select
                 v-model="item.variantId"
                 required
-                class="mt-1 w-full rounded-lg border border-beige bg-white px-2 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+                class="mt-1 w-full rounded border border-beige bg-white px-2 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
               >
                 <option :value="null" disabled>請選擇</option>
                 <option v-for="v in variantsForProduct(item.productId)" :key="v.id" :value="v.id">
@@ -680,12 +680,12 @@ async function handleSubmit() {
                   v-if="materialThumbnail(item.materialId)"
                   :src="imageUrl(materialThumbnail(item.materialId)!)"
                   loading="lazy"
-                  class="h-10 w-10 flex-none cursor-zoom-in rounded-lg border border-beige object-cover"
+                  class="h-10 w-10 flex-none cursor-zoom-in rounded border border-beige object-cover"
                   @click.stop.prevent="openLightbox(materialFullImage(item.materialId)!, '布料預覽')"
                 />
                 <button
                   type="button"
-                  class="w-full truncate rounded-lg border border-beige bg-white px-2 py-2 text-left focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+                  class="w-full truncate rounded border border-beige bg-white px-2 py-2 text-left focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
                   :class="item.materialId ? 'text-brown' : 'text-taupe'"
                   @click="openMaterialPicker(index)"
                 >
@@ -706,7 +706,7 @@ async function handleSubmit() {
                 type="number"
                 min="1"
                 required
-                class="mt-1 w-full rounded-lg border border-beige bg-white px-2 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+                class="mt-1 w-full rounded border border-beige bg-white px-2 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
               />
             </label>
             <div class="flex w-full items-center justify-between text-sm">
@@ -722,7 +722,7 @@ async function handleSubmit() {
           </p>
         </section>
 
-        <section class="rounded-2xl border border-beige bg-white p-5 shadow-[0_2px_10px_rgba(180,140,110,0.08)]">
+        <section class="rounded border border-beige bg-white p-5">
           <h2 class="mb-3 font-bold text-brown">聯絡資訊</h2>
           <div class="grid gap-4 sm:grid-cols-2">
             <label class="block text-sm text-brown">
@@ -731,7 +731,7 @@ async function handleSubmit() {
                 v-model="realName"
                 type="text"
                 required
-                class="mt-1 w-full rounded-lg border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+                class="mt-1 w-full rounded border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
               />
             </label>
             <label class="block text-sm text-brown">
@@ -740,7 +740,7 @@ async function handleSubmit() {
                 v-model="phone"
                 type="tel"
                 required
-                class="mt-1 w-full rounded-lg border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+                class="mt-1 w-full rounded border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
               />
             </label>
             <label class="block text-sm text-brown">
@@ -748,7 +748,7 @@ async function handleSubmit() {
               <select
                 v-model="contactSource"
                 required
-                class="mt-1 w-full rounded-lg border border-beige bg-white px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+                class="mt-1 w-full rounded border border-beige bg-white px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
               >
                 <option value="" disabled>請選擇</option>
                 <option value="ig">IG</option>
@@ -762,13 +762,13 @@ async function handleSubmit() {
                 v-model="customerName"
                 type="text"
                 required
-                class="mt-1 w-full rounded-lg border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+                class="mt-1 w-full rounded border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
               />
             </label>
           </div>
         </section>
 
-        <section class="rounded-2xl border border-beige bg-white p-5 shadow-[0_2px_10px_rgba(180,140,110,0.08)]">
+        <section class="rounded border border-beige bg-white p-5">
           <h2 class="mb-3 font-bold text-brown">寄送方式</h2>
           <div class="flex flex-wrap gap-4 text-sm text-brown">
             <label class="flex items-center gap-1">
@@ -792,7 +792,7 @@ async function handleSubmit() {
               type="text"
               required
               placeholder="請輸入門市店號"
-              class="mt-1 w-full rounded-lg border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+              class="mt-1 w-full rounded border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
             />
             <a
               v-if="shippingMethod === 'family_mart'"
@@ -820,15 +820,15 @@ async function handleSubmit() {
               type="text"
               required
               placeholder="請輸入完整收件地址"
-              class="mt-1 w-full rounded-lg border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+              class="mt-1 w-full rounded border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
             />
           </label>
         </section>
 
-        <section class="rounded-2xl border border-beige bg-white p-5 shadow-[0_2px_10px_rgba(180,140,110,0.08)]">
+        <section class="rounded border border-beige bg-white p-5">
           <h2 class="mb-3 font-bold text-brown">預期收到日期</h2>
           <p v-if="lineItems.length > 0" class="mb-2 text-sm text-taupe">
-            🧵 訂製商品製作期約需 3 週，請預留足夠時間；若能提早完成會另行通知。
+            訂製商品製作期約需 3 週，請預留足夠時間；若能提早完成會另行通知。
           </p>
           <label v-if="lineItems.length > 0" class="mb-2 flex items-center gap-2 text-sm text-brown">
             <input v-model="isRushOrder" type="checkbox" class="accent-terracotta" />
@@ -839,23 +839,23 @@ async function handleSubmit() {
             type="date"
             required
             :min="minDeliveryDate"
-            class="rounded-lg border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+            class="rounded border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
           />
           <p v-if="deliveryDateLabel" class="mt-2 text-sm text-taupe">您選擇的日期是：{{ deliveryDateLabel }}</p>
         </section>
 
-        <section class="rounded-2xl border border-beige bg-white p-5 shadow-[0_2px_10px_rgba(180,140,110,0.08)]">
+        <section class="rounded border border-beige bg-white p-5">
           <h2 class="mb-3 font-bold text-brown">備註（選填）</h2>
           <textarea
             v-model="notes"
             rows="3"
             placeholder="有其他需求嗎?例如指定包裝方式、尺寸調整等"
-            class="w-full rounded-lg border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+            class="w-full rounded border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
           />
         </section>
 
-        <div class="rounded-xl border border-terracotta/30 bg-terracotta-light/40 p-3 text-sm text-brown">
-          📦 送出後請主動加入官方 LINE 聯繫小幫手確認訂單內容，並索取匯款或貨到付款資訊。手作商品皆為客製化製作，恕不提供退換貨。
+        <div class="rounded border border-terracotta/30 bg-terracotta-light/40 p-3 text-sm text-brown">
+          送出後請主動加入官方 LINE 聯繫小幫手確認訂單內容，並索取匯款或貨到付款資訊。手作商品皆為客製化製作，恕不提供退換貨。
           <RouterLink to="/shopping-guide" class="text-terracotta-dark hover:underline">查看完整購物須知（運費・付款方式）→</RouterLink>
         </div>
 
@@ -870,7 +870,7 @@ async function handleSubmit() {
             <button
               type="submit"
               :disabled="!canSubmit || submitting"
-              class="rounded-full bg-terracotta px-6 py-2 font-medium text-white transition hover:bg-terracotta-dark disabled:opacity-40"
+              class="rounded bg-terracotta px-6 py-2 font-medium text-white transition hover:bg-terracotta-dark disabled:opacity-40"
             >
               {{ submitting ? '送出中...' : '送出訂單' }}
             </button>

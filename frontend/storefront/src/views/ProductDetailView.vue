@@ -94,7 +94,7 @@ onMounted(async () => {
     <p v-if="error" class="text-red-600">{{ error }}</p>
     <div v-else-if="product">
       <div class="grid gap-8 sm:grid-cols-2">
-      <div class="aspect-square overflow-hidden rounded-2xl bg-cream-dark shadow-[0_2px_10px_rgba(180,140,110,0.12)]">
+      <div class="aspect-square overflow-hidden rounded bg-cream-dark">
         <img
           v-if="mainImage"
           :src="imageUrl(mainImage.storage_key)"
@@ -129,7 +129,7 @@ onMounted(async () => {
         </p>
         <p class="mt-4 whitespace-pre-line text-brown/80">{{ product.description }}</p>
 
-        <div v-if="product.has_variants" class="mt-4 rounded-xl border border-beige bg-cream/40 p-3">
+        <div v-if="product.has_variants" class="mt-4 rounded border border-beige bg-cream/40 p-3">
           <p class="text-sm font-medium text-brown">規格選項</p>
           <ul class="mt-1 space-y-1 text-sm text-brown/80">
             <li v-for="variant in product.variants" :key="variant.id" class="flex justify-between">
@@ -143,7 +143,7 @@ onMounted(async () => {
         <button
           v-if="!product.track_stock"
           type="button"
-          class="mt-6 rounded-full bg-terracotta px-6 py-2 font-medium text-white transition hover:bg-terracotta-dark"
+          class="mt-6 rounded bg-terracotta px-6 py-2 font-medium text-white transition hover:bg-terracotta-dark"
           @click="addToOrderDraft"
         >
           {{ addedFlash ? '已加入!' : '加入訂購清單' }}
@@ -156,7 +156,7 @@ onMounted(async () => {
           }}
         </p>
         <p v-if="!product.track_stock" class="mt-1 text-xs text-taupe">
-          🧵 訂製品製作期約需 3 週,請預留足夠時間;若能提早完成會另行通知。
+          訂製品製作期約需 3 週,請預留足夠時間;若能提早完成會另行通知。
         </p>
 
         <dl
@@ -177,13 +177,13 @@ onMounted(async () => {
 
       <div v-if="otherImages.length" class="mt-12">
         <h2 class="mb-4 flex items-center gap-2 text-lg font-bold text-brown">
-          <span aria-hidden="true">🎨</span>其他花色參考
+          其他花色參考
         </h2>
         <div class="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
           <div
             v-for="image in otherImages"
             :key="image.id"
-            class="overflow-hidden rounded-3xl border border-beige bg-white shadow-[0_4px_14px_rgba(180,140,110,0.14)] transition duration-300 hover:-translate-y-1 hover:rotate-1 hover:shadow-[0_10px_24px_rgba(180,140,110,0.24)]"
+            class="overflow-hidden rounded border border-brown/60 bg-white transition hover:border-terracotta"
           >
             <div class="aspect-square bg-cream-dark">
               <img

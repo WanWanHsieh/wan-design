@@ -113,7 +113,7 @@ function close() {
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
       @click.self="close"
     >
-      <div class="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-2xl bg-cream shadow-xl">
+      <div class="flex max-h-[90vh] w-full max-w-4xl flex-col rounded bg-cream shadow-lg">
         <div class="flex items-center justify-between border-b border-beige px-5 py-4">
           <h2 class="text-lg font-bold text-brown">選擇布料</h2>
           <button type="button" class="text-2xl leading-none text-taupe hover:text-terracotta" @click="close">
@@ -126,12 +126,12 @@ function close() {
             v-model="search"
             type="text"
             placeholder="搜尋編號或名稱,例如:262 或 小花"
-            class="w-full rounded-lg border border-beige px-3 py-2 text-sm focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+            class="w-full rounded border border-beige px-3 py-2 text-sm focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
           />
           <div class="flex flex-wrap gap-2">
             <button
               type="button"
-              class="rounded-full border px-3 py-1 text-xs transition"
+              class="rounded border px-3 py-1 text-xs transition"
               :class="!selectedOrigin ? 'border-terracotta bg-terracotta text-white' : 'border-beige text-taupe hover:border-terracotta hover:text-terracotta'"
               @click="selectedOrigin = null"
             >
@@ -141,7 +141,7 @@ function close() {
               v-for="origin in ORIGINS"
               :key="origin"
               type="button"
-              class="rounded-full border px-3 py-1 text-xs transition"
+              class="rounded border px-3 py-1 text-xs transition"
               :class="selectedOrigin === origin ? 'border-terracotta bg-terracotta text-white' : 'border-beige text-taupe hover:border-terracotta hover:text-terracotta'"
               @click="selectedOrigin = origin"
             >
@@ -152,7 +152,7 @@ function close() {
             <div class="flex flex-wrap gap-2">
               <button
                 type="button"
-                class="rounded-full border px-3 py-1 text-xs transition"
+                class="rounded border px-3 py-1 text-xs transition"
                 :class="!selectedFabricType ? 'border-terracotta bg-terracotta text-white' : 'border-beige text-taupe hover:border-terracotta hover:text-terracotta'"
                 @click="selectedFabricType = null"
               >
@@ -162,7 +162,7 @@ function close() {
                 v-for="fabricType in FABRIC_TYPES"
                 :key="fabricType"
                 type="button"
-                class="rounded-full border px-3 py-1 text-xs transition"
+                class="rounded border px-3 py-1 text-xs transition"
                 :class="selectedFabricType === fabricType ? 'border-terracotta bg-terracotta text-white' : 'border-beige text-taupe hover:border-terracotta hover:text-terracotta'"
                 @click="selectedFabricType = fabricType"
               >
@@ -171,7 +171,7 @@ function close() {
             </div>
             <button
               type="button"
-              class="flex-none rounded-full border border-beige px-3 py-1 text-xs text-taupe transition hover:border-terracotta hover:text-terracotta"
+              class="flex-none rounded border border-beige px-3 py-1 text-xs text-taupe transition hover:border-terracotta hover:text-terracotta"
               @click="toggleCodeOrder"
             >
               編號排序
@@ -189,7 +189,7 @@ function close() {
               v-for="material in paged"
               :key="material.id"
               type="button"
-              class="group block overflow-hidden rounded-2xl border-2 bg-white text-left shadow-[0_2px_8px_rgba(180,140,110,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(180,140,110,0.2)]"
+              class="group block overflow-hidden rounded border-2 bg-white text-left transition hover:border-terracotta"
               :class="material.id === selectedId ? 'border-terracotta' : 'border-beige'"
               @click="pickMaterial(material)"
             >
@@ -204,23 +204,23 @@ function close() {
                 <div v-else class="flex h-full items-center justify-center text-xs text-taupe">無圖片</div>
                 <span
                   v-if="material.code"
-                  class="absolute left-1 top-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-medium text-brown shadow"
+                  class="absolute left-1 top-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-medium text-brown"
                 >
                   {{ material.code }}
                 </span>
                 <span
                   v-if="hasShowcaseImage(material)"
-                  class="absolute right-1 top-1 rounded-full bg-sage/90 px-1.5 py-0.5 text-[10px] font-medium text-white shadow"
+                  class="absolute right-1 top-1 rounded-full bg-sage/90 px-1.5 py-0.5 text-[10px] font-medium text-white"
                 >
                   參考圖
                 </span>
                 <button
                   type="button"
-                  class="absolute bottom-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 text-xs text-white opacity-0 transition group-hover:opacity-100"
+                  class="absolute bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded bg-black/55 text-white"
                   aria-label="放大預覽"
                   @click.stop="openLightbox(material)"
                 >
-                  🔍
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></svg>
                 </button>
               </div>
               <div class="p-2">
@@ -236,7 +236,7 @@ function close() {
         <div v-if="totalPages > 1" class="flex items-center justify-center gap-2 border-t border-beige px-5 py-3">
           <button
             type="button"
-            class="rounded-full border border-beige px-3 py-1 text-xs text-taupe transition hover:border-terracotta hover:text-terracotta disabled:cursor-not-allowed disabled:opacity-40"
+            class="rounded border border-beige px-3 py-1 text-xs text-taupe transition hover:border-terracotta hover:text-terracotta disabled:cursor-not-allowed disabled:opacity-40"
             :disabled="page <= 1"
             @click="goToPage(page - 1)"
           >
@@ -245,7 +245,7 @@ function close() {
           <span class="text-xs text-taupe">第 {{ page }} / {{ totalPages }} 頁</span>
           <button
             type="button"
-            class="rounded-full border border-beige px-3 py-1 text-xs text-taupe transition hover:border-terracotta hover:text-terracotta disabled:cursor-not-allowed disabled:opacity-40"
+            class="rounded border border-beige px-3 py-1 text-xs text-taupe transition hover:border-terracotta hover:text-terracotta disabled:cursor-not-allowed disabled:opacity-40"
             :disabled="page >= totalPages"
             @click="goToPage(page + 1)"
           >

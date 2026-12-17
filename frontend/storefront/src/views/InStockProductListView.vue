@@ -88,7 +88,7 @@ function addToCart(product: ProductListItem) {
 <template>
   <main class="mx-auto max-w-6xl px-4 py-10">
     <h1 class="mb-2 flex items-center gap-2 text-2xl font-bold text-brown">
-      <span aria-hidden="true">🎁</span>現貨商品
+      現貨商品
     </h1>
     <p class="mb-4 text-sm text-taupe">以下商品皆為現貨,加入購物車後即可直接下單,不需另外挑選布料。</p>
 
@@ -129,7 +129,7 @@ function addToCart(product: ProductListItem) {
             v-for="cat in visibleTopCategories"
             :key="cat.id"
             type="button"
-            class="group block overflow-hidden rounded-3xl border border-beige bg-white text-left shadow-[0_4px_14px_rgba(180,140,110,0.14)] transition duration-300 hover:-translate-y-1 hover:rotate-1 hover:shadow-[0_10px_24px_rgba(180,140,110,0.24)]"
+            class="group block overflow-hidden rounded border border-brown/60 bg-white text-left transition hover:border-terracotta"
             @click="nav.selectTop(cat.slug)"
           >
             <div class="aspect-square bg-cream-dark">
@@ -142,14 +142,14 @@ function addToCart(product: ProductListItem) {
               />
               <div v-else class="flex h-full items-center justify-center text-taupe">無圖片</div>
             </div>
-            <div class="border-t-2 border-dashed border-terracotta/25"></div>
+            <div class="border-t border-brown/20"></div>
             <div class="p-3">
               <p class="truncate text-sm font-medium text-brown group-hover:text-terracotta">{{ cat.name }}</p>
             </div>
           </button>
           <button
             type="button"
-            class="flex items-center justify-center rounded-3xl border-2 border-dashed border-taupe/40 bg-cream/60 p-6 text-sm text-taupe transition hover:border-terracotta hover:text-terracotta"
+            class="flex items-center justify-center rounded border-2 border-dashed border-taupe/40 bg-cream/60 p-6 text-sm text-taupe transition hover:border-terracotta hover:text-terracotta"
             @click="nav.selectAll()"
           >
             瀏覽全部現貨 →
@@ -166,7 +166,7 @@ function addToCart(product: ProductListItem) {
         <div v-if="visibleChildCategories.length" class="mb-6 flex flex-wrap gap-2">
           <button
             type="button"
-            class="rounded-full border px-3 py-1 text-sm transition"
+            class="rounded border px-3 py-1 text-sm transition"
             :class="!nav.selectedSub.value ? 'border-terracotta bg-terracotta text-white' : 'border-beige text-taupe hover:border-terracotta hover:text-terracotta'"
             @click="nav.selectSub(null)"
           >
@@ -176,7 +176,7 @@ function addToCart(product: ProductListItem) {
             v-for="sub in visibleChildCategories"
             :key="sub.id"
             type="button"
-            class="rounded-full border px-3 py-1 text-sm transition"
+            class="rounded border px-3 py-1 text-sm transition"
             :class="nav.selectedSub.value?.id === sub.id ? 'border-terracotta bg-terracotta text-white' : 'border-beige text-taupe hover:border-terracotta hover:text-terracotta'"
             @click="nav.selectSub(sub.slug)"
           >
@@ -189,7 +189,7 @@ function addToCart(product: ProductListItem) {
           <div
             v-for="product in visibleProducts"
             :key="product.id"
-            class="flex flex-col overflow-hidden rounded-3xl border border-beige bg-white shadow-[0_4px_14px_rgba(180,140,110,0.14)] transition duration-300 hover:-translate-y-1 hover:rotate-1 hover:shadow-[0_10px_24px_rgba(180,140,110,0.24)]"
+            class="flex flex-col overflow-hidden rounded border border-brown/60 bg-white transition hover:border-terracotta"
           >
             <RouterLink :to="{ name: 'product-detail', params: { slug: product.slug } }" class="block">
               <div class="relative aspect-square bg-cream-dark">
@@ -203,13 +203,13 @@ function addToCart(product: ProductListItem) {
                 <div v-else class="flex h-full items-center justify-center text-taupe">無圖片</div>
                 <span
                   v-if="product.has_reference_images"
-                  class="absolute right-2 top-2 rounded-full bg-sage/90 px-2 py-0.5 text-xs font-medium text-white shadow"
+                  class="absolute right-2 top-2 rounded-full bg-sage/90 px-2 py-0.5 text-xs font-medium text-white"
                 >
                   有參考圖
                 </span>
               </div>
             </RouterLink>
-            <div class="border-t-2 border-dashed border-terracotta/25"></div>
+            <div class="border-t border-brown/20"></div>
             <div class="flex flex-1 flex-col gap-2 p-3">
               <p class="truncate text-sm font-medium text-brown">{{ product.name }}</p>
               <PriceTag
@@ -227,11 +227,11 @@ function addToCart(product: ProductListItem) {
                   type="number"
                   min="1"
                   :max="availableStock(product)"
-                  class="w-full rounded-lg border border-beige px-2 py-1 text-sm focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta sm:w-16"
+                  class="w-full rounded border border-beige px-2 py-1 text-sm focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta sm:w-16"
                 />
                 <button
                   type="button"
-                  class="w-full whitespace-nowrap rounded-full bg-terracotta px-3 py-1.5 text-sm font-medium text-white transition hover:bg-terracotta-dark sm:flex-1"
+                  class="w-full whitespace-nowrap rounded bg-terracotta px-3 py-1.5 text-sm font-medium text-white transition hover:bg-terracotta-dark sm:flex-1"
                   @click="addToCart(product)"
                 >
                   {{ addedFlash[product.id] ? '已加入!' : '加入購物車' }}
@@ -241,7 +241,7 @@ function addToCart(product: ProductListItem) {
                 v-else
                 type="button"
                 disabled
-                class="mt-auto rounded-full bg-beige px-3 py-1.5 text-sm font-medium text-taupe"
+                class="mt-auto rounded bg-beige px-3 py-1.5 text-sm font-medium text-taupe"
               >
                 已售完
               </button>

@@ -31,18 +31,18 @@ onMounted(async () => {
   <div class="min-h-screen bg-cream">
     <div
       v-if="announcement?.is_active && announcement.message.trim()"
-      class="bg-terracotta px-4 py-2 text-center text-sm text-white"
+      class="bg-sage px-4 py-2 text-center text-sm tracking-wide text-white"
     >
       <p class="whitespace-pre-line">{{ announcement.message }}</p>
     </div>
-    <header class="border-b border-beige bg-cream/80 backdrop-blur-sm">
-      <div class="mx-auto flex max-w-6xl items-center gap-6 px-4 py-4">
+    <header class="sticky top-0 z-40 border-b border-brown/20 bg-cream">
+      <div class="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
         <RouterLink
           to="/"
-          class="flex items-center gap-2 text-lg font-bold text-brown"
+          class="flex items-center gap-3 font-serif text-xl font-bold text-brown"
           @click="closeMobileMenu"
         >
-          <img :src="logo" alt="Wan's Design" class="h-10 w-10 rounded-full object-cover" />
+          <img :src="logo" alt="" class="h-10 w-10 rounded-full object-cover" />
           Wan's Design
         </RouterLink>
 
@@ -59,7 +59,7 @@ onMounted(async () => {
             class="text-taupe transition hover:text-terracotta"
             active-class="font-medium text-terracotta"
           >
-            💛主打商品
+            主打商品
           </RouterLink>
           <RouterLink
             to="/instock"
@@ -87,14 +87,14 @@ onMounted(async () => {
             class="text-taupe transition hover:text-terracotta"
             active-class="font-medium text-terracotta"
           >
-            📖購物須知
+            購物須知
           </RouterLink>
           <RouterLink
             to="/order"
             class="ml-auto flex items-center gap-1 text-taupe transition hover:text-terracotta"
             active-class="font-medium text-terracotta"
           >
-            <span aria-hidden="true">🛒</span>
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
             訂購清單
             <span
               v-if="checkoutCount > 0"
@@ -110,9 +110,10 @@ onMounted(async () => {
             to="/order"
             class="relative flex items-center text-taupe"
             title="訂購清單"
+            aria-label="訂購清單"
             @click="closeMobileMenu"
           >
-            <span aria-hidden="true" class="text-xl">🛒</span>
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
             <span
               v-if="checkoutCount > 0"
               class="absolute -right-2 -top-2 rounded-full bg-terracotta px-1.5 py-0.5 text-xs font-medium text-white"
@@ -136,7 +137,7 @@ onMounted(async () => {
       <nav v-if="mobileMenuOpen" class="flex flex-col gap-1 border-t border-beige px-4 py-3 text-sm sm:hidden">
         <RouterLink
           to="/"
-          class="rounded-lg px-2 py-2 text-taupe transition hover:bg-beige/40 hover:text-terracotta"
+          class="rounded px-2 py-2 text-taupe transition hover:bg-beige/40 hover:text-terracotta"
           active-class="font-medium text-terracotta"
           @click="closeMobileMenu"
         >
@@ -144,15 +145,15 @@ onMounted(async () => {
         </RouterLink>
         <RouterLink
           to="/featured"
-          class="rounded-lg px-2 py-2 text-taupe transition hover:bg-beige/40 hover:text-terracotta"
+          class="rounded px-2 py-2 text-taupe transition hover:bg-beige/40 hover:text-terracotta"
           active-class="font-medium text-terracotta"
           @click="closeMobileMenu"
         >
-          💛主打商品
+          主打商品
         </RouterLink>
         <RouterLink
           to="/instock"
-          class="rounded-lg px-2 py-2 text-taupe transition hover:bg-beige/40 hover:text-terracotta"
+          class="rounded px-2 py-2 text-taupe transition hover:bg-beige/40 hover:text-terracotta"
           active-class="font-medium text-terracotta"
           @click="closeMobileMenu"
         >
@@ -160,7 +161,7 @@ onMounted(async () => {
         </RouterLink>
         <RouterLink
           to="/materials"
-          class="rounded-lg px-2 py-2 text-taupe transition hover:bg-beige/40 hover:text-terracotta"
+          class="rounded px-2 py-2 text-taupe transition hover:bg-beige/40 hover:text-terracotta"
           active-class="font-medium text-terracotta"
           @click="closeMobileMenu"
         >
@@ -168,7 +169,7 @@ onMounted(async () => {
         </RouterLink>
         <RouterLink
           to="/order-lookup"
-          class="rounded-lg px-2 py-2 text-taupe transition hover:bg-beige/40 hover:text-terracotta"
+          class="rounded px-2 py-2 text-taupe transition hover:bg-beige/40 hover:text-terracotta"
           active-class="font-medium text-terracotta"
           @click="closeMobileMenu"
         >
@@ -176,11 +177,11 @@ onMounted(async () => {
         </RouterLink>
         <RouterLink
           to="/shopping-guide"
-          class="rounded-lg px-2 py-2 text-taupe transition hover:bg-beige/40 hover:text-terracotta"
+          class="rounded px-2 py-2 text-taupe transition hover:bg-beige/40 hover:text-terracotta"
           active-class="font-medium text-terracotta"
           @click="closeMobileMenu"
         >
-          📖購物須知
+          購物須知
         </RouterLink>
       </nav>
     </header>
@@ -198,7 +199,7 @@ onMounted(async () => {
           rel="noopener"
           class="transition hover:text-terracotta"
         >
-          <span aria-hidden="true">📷</span> Instagram
+          Instagram
         </a>
         <a
           href="https://www.facebook.com/wandesign0304"
@@ -206,7 +207,7 @@ onMounted(async () => {
           rel="noopener"
           class="transition hover:text-terracotta"
         >
-          <span aria-hidden="true">👍</span> 粉絲團
+          粉絲團
         </a>
         <a
           href="https://www.facebook.com/groups/157339132839155/"
@@ -214,7 +215,7 @@ onMounted(async () => {
           rel="noopener"
           class="transition hover:text-terracotta"
         >
-          <span aria-hidden="true">👥</span> 社團
+          社團
         </a>
         <a
           href="https://liff.line.me/1645278921-kWRPP32q/?accountId=894onjvt"
@@ -222,7 +223,7 @@ onMounted(async () => {
           rel="noopener"
           class="transition hover:text-terracotta"
         >
-          <span aria-hidden="true">💬</span> LINE 私訊
+          LINE 私訊
         </a>
       </div>
     </footer>
