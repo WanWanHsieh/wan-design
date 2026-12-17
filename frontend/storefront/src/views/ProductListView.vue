@@ -96,7 +96,7 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
 
 <template>
   <div>
-  <section v-if="isTopLevel && !error && (loading || products.length > 0)" class="border-b border-brown/20 bg-blush">
+  <section v-if="isTopLevel && !error && (loading || products.length > 0)" class="border-b border-beige bg-terracotta-light/60">
     <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:grid-cols-2 md:py-14">
       <div>
         <h1 class="text-4xl font-bold leading-tight text-brown md:text-5xl">
@@ -107,12 +107,12 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
         </p>
         <a
           href="#categories"
-          class="mt-6 inline-block rounded bg-terracotta px-6 py-2.5 text-sm font-medium tracking-wide text-white transition hover:bg-terracotta-dark"
+          class="mt-6 inline-block rounded-full bg-terracotta px-6 py-2.5 text-sm font-medium tracking-wide text-white transition hover:bg-terracotta-dark"
         >
           選購商品
         </a>
       </div>
-      <div v-if="!heroMissing || heroCollage.length" class="overflow-hidden rounded border border-brown/60 bg-cream-dark">
+      <div v-if="!heroMissing || heroCollage.length" class="overflow-hidden rounded-3xl border border-beige bg-cream-dark shadow-[0_4px_14px_rgba(180,140,110,0.14)]">
         <img
           v-if="!heroMissing"
           :src="heroSrc"
@@ -120,7 +120,7 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
           class="aspect-[4/3] w-full object-cover"
           @error="heroMissing = true"
         />
-        <div v-else class="grid aspect-[4/3] grid-cols-3 gap-px bg-brown/20">
+        <div v-else class="grid aspect-[4/3] grid-cols-3 gap-1 bg-white">
           <img
             v-for="p in heroCollage"
             :key="p.id"
@@ -134,7 +134,9 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
   </section>
 
   <main class="mx-auto max-w-6xl px-4 py-10">
-    <h1 v-if="!isTopLevel" class="mb-2 text-2xl font-bold text-brown">商品列表</h1>
+    <h1 v-if="!isTopLevel" class="mb-2 flex items-center gap-2 text-2xl font-bold text-brown">
+      <span aria-hidden="true">🌿</span>商品列表
+    </h1>
 
     <nav v-if="!isTopLevel" class="mb-6 flex items-center gap-1 text-sm text-taupe">
       <button type="button" class="hover:text-terracotta" :class="{ 'font-medium text-terracotta': !nav.selectedTop.value && !nav.showingAll.value }" @click="nav.reset()">
@@ -182,7 +184,7 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
               v-for="product in featuredProducts"
               :key="product.id"
               :to="{ name: 'product-detail', params: { slug: product.slug } }"
-              class="group block overflow-hidden rounded border border-brown/60 bg-white transition hover:border-terracotta"
+              class="group block overflow-hidden rounded-3xl border border-beige bg-white shadow-[0_4px_14px_rgba(180,140,110,0.14)] transition duration-300 hover:-translate-y-1 hover:rotate-1 hover:shadow-[0_10px_24px_rgba(180,140,110,0.24)]"
             >
               <div class="aspect-square bg-cream-dark">
                 <img
@@ -193,8 +195,8 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
                   class="h-full w-full object-cover"
                 />
               </div>
-              <div class="border-t border-brown/20 p-3">
-                <p class="line-clamp-2 font-serif text-sm text-brown">{{ product.name }}</p>
+              <div class="border-t-2 border-dashed border-terracotta/25 p-3">
+                <p class="line-clamp-2 text-sm text-brown">{{ product.name }}</p>
                 <p class="mt-1">
                   <PriceTag
                     :base-price="product.base_price"
@@ -223,7 +225,7 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
             v-for="cat in visibleTopCategories"
             :key="cat.id"
             type="button"
-            class="group block overflow-hidden rounded border border-brown/60 bg-white text-left transition hover:border-terracotta"
+            class="group block overflow-hidden rounded-3xl border border-beige bg-white text-left shadow-[0_4px_14px_rgba(180,140,110,0.14)] transition duration-300 hover:-translate-y-1 hover:rotate-1 hover:shadow-[0_10px_24px_rgba(180,140,110,0.24)]"
             @click="nav.selectTop(cat.slug)"
           >
             <div class="aspect-[4/3] bg-cream-dark">
@@ -236,8 +238,8 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
               />
               <div v-else class="flex h-full items-center justify-center text-taupe">無圖片</div>
             </div>
-            <div class="flex items-center justify-between border-t border-brown/20 px-3 py-3 md:px-4">
-              <span class="font-serif text-base text-brown md:text-lg">{{ cat.name }}</span>
+            <div class="flex items-center justify-between border-t-2 border-dashed border-terracotta/25 px-3 py-3 md:px-4">
+              <span class="text-base text-brown md:text-lg">{{ cat.name }}</span>
               <span aria-hidden="true" class="text-taupe transition group-hover:text-terracotta">→</span>
             </div>
           </button>
@@ -245,13 +247,13 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
 
         <div v-if="uncategorized.length" class="mt-10">
           <h2 class="mb-1 text-sm font-medium text-taupe">未分類商品</h2>
-          <p class="mb-3 text-sm text-taupe">點進商品可查看更多花色參考圖</p>
+          <p class="mb-3 text-sm text-taupe">💡 點進商品可查看更多花色參考圖</p>
           <div class="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
             <RouterLink
               v-for="product in uncategorized"
               :key="product.id"
               :to="{ name: 'product-detail', params: { slug: product.slug } }"
-              class="group block overflow-hidden rounded border border-brown/60 bg-white transition hover:border-terracotta"
+              class="group block overflow-hidden rounded-3xl border border-beige bg-white shadow-[0_4px_14px_rgba(180,140,110,0.14)] transition duration-300 hover:-translate-y-1 hover:rotate-1 hover:shadow-[0_10px_24px_rgba(180,140,110,0.24)]"
             >
               <div class="relative aspect-square bg-cream-dark">
                 <img
@@ -264,12 +266,12 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
                 <div v-else class="flex h-full items-center justify-center text-taupe">無圖片</div>
                 <span
                   v-if="product.has_reference_images"
-                  class="absolute right-2 top-2 rounded-full bg-sage/90 px-2 py-0.5 text-xs font-medium text-white"
+                  class="absolute right-2 top-2 rounded-full bg-sage/90 px-2 py-0.5 text-xs font-medium text-white shadow"
                 >
                   有參考圖
                 </span>
               </div>
-              <div class="border-t border-brown/20"></div>
+              <div class="border-t-2 border-dashed border-terracotta/25"></div>
               <div class="p-3">
                 <p class="truncate text-sm text-brown group-hover:text-terracotta">{{ product.name }}</p>
                 <p class="mt-1">
@@ -285,7 +287,7 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
                 </p>
                 <button
                   type="button"
-                  class="mt-2 w-full rounded bg-terracotta px-3 py-1.5 text-xs font-medium text-white transition hover:bg-terracotta-dark"
+                  class="mt-2 w-full rounded-full bg-terracotta px-3 py-1.5 text-xs font-medium text-white transition hover:bg-terracotta-dark"
                   @click.stop.prevent="addToOrderDraft(product)"
                 >
                   {{ addedFlash[product.id] ? '已加入!' : '加入訂購清單' }}
@@ -301,7 +303,7 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
         <div v-if="visibleChildCategories.length" class="mb-6 flex flex-wrap gap-2">
           <button
             type="button"
-            class="rounded border px-3 py-1 text-sm transition"
+            class="rounded-full border px-3 py-1 text-sm transition"
             :class="!nav.selectedSub.value ? 'border-terracotta bg-terracotta text-white' : 'border-beige text-taupe hover:border-terracotta hover:text-terracotta'"
             @click="nav.selectSub(null)"
           >
@@ -311,7 +313,7 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
             v-for="sub in visibleChildCategories"
             :key="sub.id"
             type="button"
-            class="rounded border px-3 py-1 text-sm transition"
+            class="rounded-full border px-3 py-1 text-sm transition"
             :class="nav.selectedSub.value?.id === sub.id ? 'border-terracotta bg-terracotta text-white' : 'border-beige text-taupe hover:border-terracotta hover:text-terracotta'"
             @click="nav.selectSub(sub.slug)"
           >
@@ -320,7 +322,7 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
         </div>
 
         <p v-if="visibleProducts.length" class="mb-4 text-sm text-taupe">
-          點進商品可查看更多花色參考圖
+          💡 點進商品可查看更多花色參考圖
         </p>
         <p v-if="visibleProducts.length === 0" class="text-taupe">這個分類目前還沒有商品。</p>
         <div v-else class="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
@@ -328,7 +330,7 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
             v-for="product in visibleProducts"
             :key="product.id"
             :to="{ name: 'product-detail', params: { slug: product.slug } }"
-            class="group block overflow-hidden rounded border border-brown/60 bg-white transition hover:border-terracotta"
+            class="group block overflow-hidden rounded-3xl border border-beige bg-white shadow-[0_4px_14px_rgba(180,140,110,0.14)] transition duration-300 hover:-translate-y-1 hover:rotate-1 hover:shadow-[0_10px_24px_rgba(180,140,110,0.24)]"
           >
             <div class="relative aspect-square bg-cream-dark">
               <img
@@ -341,12 +343,12 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
               <div v-else class="flex h-full items-center justify-center text-taupe">無圖片</div>
               <span
                 v-if="product.has_reference_images"
-                class="absolute right-2 top-2 rounded-full bg-sage/90 px-2 py-0.5 text-xs font-medium text-white"
+                class="absolute right-2 top-2 rounded-full bg-sage/90 px-2 py-0.5 text-xs font-medium text-white shadow"
               >
                 有參考圖
               </span>
             </div>
-            <div class="border-t border-brown/20"></div>
+            <div class="border-t-2 border-dashed border-terracotta/25"></div>
             <div class="p-3">
               <p class="truncate text-sm text-brown group-hover:text-terracotta">{{ product.name }}</p>
               <p class="mt-1">
@@ -362,7 +364,7 @@ function priceRange(product: ProductListItem): { min: number; max: number } | nu
               </p>
               <button
                 type="button"
-                class="mt-2 w-full rounded bg-terracotta px-3 py-1.5 text-xs font-medium text-white transition hover:bg-terracotta-dark"
+                class="mt-2 w-full rounded-full bg-terracotta px-3 py-1.5 text-xs font-medium text-white transition hover:bg-terracotta-dark"
                 @click.stop.prevent="addToOrderDraft(product)"
               >
                 {{ addedFlash[product.id] ? '已加入!' : '加入訂購清單' }}
