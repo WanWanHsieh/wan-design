@@ -62,11 +62,11 @@ async function handleSearch() {
 <template>
   <main class="mx-auto max-w-2xl px-4 py-10">
     <h1 class="mb-6 flex items-center gap-2 text-2xl font-bold text-brown">
-      <span aria-hidden="true">🔎</span>查詢訂單
+      查詢訂單
     </h1>
 
     <form
-      class="mb-8 grid gap-4 rounded-2xl border border-beige bg-white p-5 shadow-[0_2px_10px_rgba(180,140,110,0.08)] sm:grid-cols-3 sm:items-end"
+      class="mb-8 grid gap-4 rounded border border-beige bg-white p-5 sm:grid-cols-3 sm:items-end"
       @submit.prevent="handleSearch"
     >
       <label class="block text-sm text-brown sm:col-span-1">
@@ -76,7 +76,7 @@ async function handleSearch() {
           type="text"
           required
           placeholder="下單時填寫的真實姓名"
-          class="mt-1 w-full rounded-lg border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+          class="mt-1 w-full rounded border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
         />
       </label>
       <label class="block text-sm text-brown sm:col-span-1">
@@ -86,13 +86,13 @@ async function handleSearch() {
           type="tel"
           required
           placeholder="下單時填寫的電話"
-          class="mt-1 w-full rounded-lg border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+          class="mt-1 w-full rounded border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
         />
       </label>
       <button
         type="submit"
         :disabled="loading"
-        class="rounded-full bg-terracotta px-6 py-2 font-medium text-white transition hover:bg-terracotta-dark disabled:opacity-40 sm:col-span-1"
+        class="rounded bg-terracotta px-6 py-2 font-medium text-white transition hover:bg-terracotta-dark disabled:opacity-40 sm:col-span-1"
       >
         {{ loading ? '查詢中...' : '查詢' }}
       </button>
@@ -107,7 +107,7 @@ async function handleSearch() {
       <div
         v-for="result in results"
         :key="result.id"
-        class="rounded-2xl border border-beige bg-white p-6 shadow-[0_2px_10px_rgba(180,140,110,0.08)]"
+        class="rounded border border-beige bg-white p-6"
       >
         <div class="mb-4 flex items-center justify-between">
           <div>
@@ -115,7 +115,7 @@ async function handleSearch() {
             <p class="font-bold text-brown">{{ result.order_no }}</p>
           </div>
           <span
-            class="rounded-full px-3 py-1 text-sm font-medium"
+            class="rounded px-3 py-1 text-sm font-medium"
             :class="STATUS_CLASSES[result.status] ?? 'bg-beige text-brown'"
           >
             {{ STATUS_LABELS[result.status] ?? result.status }}
@@ -135,20 +135,20 @@ async function handleSearch() {
           <div
             v-for="item in result.items"
             :key="item.id"
-            class="flex items-center gap-3 rounded-xl bg-cream/60 p-2 text-sm"
+            class="flex items-center gap-3 rounded bg-cream/60 p-2 text-sm"
           >
             <img
               v-if="item.product_thumbnail"
               :src="imageUrl(item.product_thumbnail)"
               loading="lazy"
-              class="h-12 w-12 flex-none cursor-zoom-in rounded-lg border border-beige object-cover"
+              class="h-12 w-12 flex-none cursor-zoom-in rounded border border-beige object-cover"
               @click="openLightbox(item.product_image ?? item.product_thumbnail!, item.product_name_snapshot)"
             />
             <img
               v-if="item.material_thumbnail"
               loading="lazy"
               :src="imageUrl(item.material_thumbnail)"
-              class="h-12 w-12 flex-none cursor-zoom-in rounded-lg border border-beige object-cover"
+              class="h-12 w-12 flex-none cursor-zoom-in rounded border border-beige object-cover"
               @click="openLightbox(item.material_image ?? item.material_thumbnail!, item.material_name_snapshot!)"
             />
             <span class="flex-1 text-brown" :class="{ 'text-taupe line-through': item.is_completed }">

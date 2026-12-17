@@ -73,7 +73,7 @@ function nextImage() {
     <p v-if="error" class="text-red-600">{{ error }}</p>
     <div v-else-if="material">
       <div class="grid gap-8 sm:grid-cols-2">
-        <div class="aspect-square overflow-hidden rounded-2xl bg-cream-dark shadow-[0_2px_10px_rgba(180,140,110,0.12)]">
+        <div class="aspect-square overflow-hidden rounded bg-cream-dark">
           <img
             v-if="mainImage"
             :src="imageUrl(mainImage.storage_key)"
@@ -101,13 +101,13 @@ function nextImage() {
 
       <div v-if="showcaseImages.length" class="mt-12">
         <h2 class="mb-4 flex items-center gap-2 text-lg font-bold text-brown">
-          <span aria-hidden="true">✂️</span>商品展示
+          商品展示
         </h2>
         <div class="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
           <div
             v-for="image in showcaseImages"
             :key="image.id"
-            class="overflow-hidden rounded-3xl border border-beige bg-white shadow-[0_4px_14px_rgba(180,140,110,0.14)] transition duration-300 hover:-translate-y-1 hover:rotate-1 hover:shadow-[0_10px_24px_rgba(180,140,110,0.24)]"
+            class="overflow-hidden rounded border border-brown/60 bg-white transition hover:border-terracotta"
           >
             <div class="aspect-square bg-cream-dark">
               <img

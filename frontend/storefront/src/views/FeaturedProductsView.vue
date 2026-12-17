@@ -76,7 +76,7 @@ onMounted(async () => {
 <template>
   <main class="mx-auto max-w-6xl px-4 py-10">
     <h1 class="mb-6 flex items-center gap-2 text-2xl font-bold text-brown">
-      <span aria-hidden="true">💛</span>本週主打商品
+      本週主打商品
     </h1>
 
     <p v-if="loading" class="text-taupe">載入中...</p>
@@ -87,7 +87,7 @@ onMounted(async () => {
       <div
         v-for="product in products"
         :key="product.id"
-        class="group flex flex-col overflow-hidden rounded-3xl border border-beige bg-white shadow-[0_4px_14px_rgba(180,140,110,0.14)] transition duration-300 hover:-translate-y-1 hover:rotate-1 hover:shadow-[0_10px_24px_rgba(180,140,110,0.24)]"
+        class="group flex flex-col overflow-hidden rounded border border-brown/60 bg-white transition hover:border-terracotta"
       >
         <RouterLink :to="{ name: 'product-detail', params: { slug: product.slug } }" class="block">
           <div class="relative aspect-square bg-cream-dark">
@@ -101,13 +101,13 @@ onMounted(async () => {
             <div v-else class="flex h-full items-center justify-center text-taupe">無圖片</div>
             <span
               v-if="product.has_reference_images"
-              class="absolute right-2 top-2 rounded-full bg-sage/90 px-2 py-0.5 text-xs font-medium text-white shadow"
+              class="absolute right-2 top-2 rounded-full bg-sage/90 px-2 py-0.5 text-xs font-medium text-white"
             >
               有參考圖
             </span>
           </div>
         </RouterLink>
-        <div class="border-t-2 border-dashed border-terracotta/25"></div>
+        <div class="border-t border-brown/20"></div>
         <div class="flex flex-1 flex-col gap-1 p-3">
           <RouterLink :to="{ name: 'product-detail', params: { slug: product.slug } }">
             <p class="truncate text-sm text-brown group-hover:text-terracotta">{{ product.name }}</p>
@@ -127,7 +127,7 @@ onMounted(async () => {
           <button
             v-if="!product.track_stock"
             type="button"
-            class="mt-auto w-full rounded-full bg-terracotta px-3 py-1.5 text-xs font-medium text-white transition hover:bg-terracotta-dark"
+            class="mt-auto w-full rounded bg-terracotta px-3 py-1.5 text-xs font-medium text-white transition hover:bg-terracotta-dark"
             @click="addToOrderDraft(product)"
           >
             {{ addedFlash[product.id] ? '已加入!' : '加入訂購清單' }}
@@ -138,11 +138,11 @@ onMounted(async () => {
               type="number"
               min="1"
               :max="availableStock(product)"
-              class="w-14 rounded-lg border border-beige px-2 py-1 text-sm focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
+              class="w-14 rounded border border-beige px-2 py-1 text-sm focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
             />
             <button
               type="button"
-              class="flex-1 whitespace-nowrap rounded-full bg-terracotta px-3 py-1.5 text-xs font-medium text-white transition hover:bg-terracotta-dark"
+              class="flex-1 whitespace-nowrap rounded bg-terracotta px-3 py-1.5 text-xs font-medium text-white transition hover:bg-terracotta-dark"
               @click="addToCart(product)"
             >
               {{ addedFlash[product.id] ? '已加入!' : '加入購物車' }}
@@ -152,7 +152,7 @@ onMounted(async () => {
             v-else
             type="button"
             disabled
-            class="mt-auto rounded-full bg-beige px-3 py-1.5 text-xs font-medium text-taupe"
+            class="mt-auto rounded bg-beige px-3 py-1.5 text-xs font-medium text-taupe"
           >
             已售完
           </button>
