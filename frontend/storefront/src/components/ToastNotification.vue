@@ -9,7 +9,7 @@ const toast = useToastStore()
     <transition name="toast-fade">
       <div
         v-if="toast.visible"
-        class="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded bg-brown px-5 py-3 text-sm text-white shadow-lg"
+        class="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full bg-brown px-5 py-3 text-sm text-white shadow-lg"
       >
         <span>{{ toast.message }}</span>
         <RouterLink

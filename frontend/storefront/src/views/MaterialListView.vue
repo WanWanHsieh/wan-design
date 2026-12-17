@@ -77,13 +77,13 @@ function hasShowcaseImage(material: Material): boolean {
 <template>
   <main class="mx-auto max-w-6xl px-4 py-10">
     <h1 class="mb-6 flex items-center gap-2 text-2xl font-bold text-brown">
-      布料列表
+      <span aria-hidden="true">🧶</span>布料列表
     </h1>
 
     <div class="mb-6 flex flex-wrap gap-2">
       <button
         type="button"
-        class="rounded border px-3 py-1 text-sm transition"
+        class="rounded-full border px-3 py-1 text-sm transition"
         :class="!selectedOrigin ? 'border-terracotta bg-terracotta text-white' : 'border-beige text-taupe hover:border-terracotta hover:text-terracotta'"
         @click="selectedOrigin = null"
       >
@@ -93,7 +93,7 @@ function hasShowcaseImage(material: Material): boolean {
         v-for="origin in ORIGINS"
         :key="origin"
         type="button"
-        class="rounded border px-3 py-1 text-sm transition"
+        class="rounded-full border px-3 py-1 text-sm transition"
         :class="selectedOrigin === origin ? 'border-terracotta bg-terracotta text-white' : 'border-beige text-taupe hover:border-terracotta hover:text-terracotta'"
         @click="selectedOrigin = origin"
       >
@@ -104,7 +104,7 @@ function hasShowcaseImage(material: Material): boolean {
     <div class="mb-6 flex flex-wrap gap-2">
       <button
         type="button"
-        class="rounded border px-3 py-1 text-sm transition"
+        class="rounded-full border px-3 py-1 text-sm transition"
         :class="!selectedFabricType ? 'border-terracotta bg-terracotta text-white' : 'border-beige text-taupe hover:border-terracotta hover:text-terracotta'"
         @click="selectedFabricType = null"
       >
@@ -114,7 +114,7 @@ function hasShowcaseImage(material: Material): boolean {
         v-for="fabricType in FABRIC_TYPES"
         :key="fabricType"
         type="button"
-        class="rounded border px-3 py-1 text-sm transition"
+        class="rounded-full border px-3 py-1 text-sm transition"
         :class="selectedFabricType === fabricType ? 'border-terracotta bg-terracotta text-white' : 'border-beige text-taupe hover:border-terracotta hover:text-terracotta'"
         @click="selectedFabricType = fabricType"
       >
@@ -124,11 +124,11 @@ function hasShowcaseImage(material: Material): boolean {
 
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
       <p v-if="!loading && !error && materials.length" class="text-sm text-taupe">
-        點進布料可查看實際作品參考圖(部分布料尚未提供參考圖)
+        💡 點進布料可查看實際作品參考圖(部分布料尚未提供參考圖)
       </p>
       <button
         type="button"
-        class="flex-none rounded border border-beige px-3 py-1 text-sm text-taupe transition hover:border-terracotta hover:text-terracotta"
+        class="flex-none rounded-full border border-beige px-3 py-1 text-sm text-taupe transition hover:border-terracotta hover:text-terracotta"
         @click="toggleCodeOrder"
       >
         編號排序
@@ -148,7 +148,7 @@ function hasShowcaseImage(material: Material): boolean {
           v-for="material in materials"
           :key="material.id"
           :to="{ name: 'material-detail', params: { id: material.id } }"
-          class="group block overflow-hidden rounded border border-brown/60 bg-white transition hover:border-terracotta"
+          class="group block overflow-hidden rounded-3xl border border-beige bg-white shadow-[0_4px_14px_rgba(180,140,110,0.14)] transition duration-300 hover:-translate-y-1 hover:rotate-1 hover:shadow-[0_10px_24px_rgba(180,140,110,0.24)]"
         >
           <div class="relative aspect-square bg-cream-dark">
             <img
@@ -161,18 +161,18 @@ function hasShowcaseImage(material: Material): boolean {
             <div v-else class="flex h-full items-center justify-center text-taupe">無圖片</div>
             <span
               v-if="material.code"
-              class="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-brown"
+              class="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-brown shadow"
             >
               {{ material.code }}
             </span>
             <span
               v-if="hasShowcaseImage(material)"
-              class="absolute right-2 top-2 rounded-full bg-sage/90 px-2 py-0.5 text-xs font-medium text-white"
+              class="absolute right-2 top-2 rounded-full bg-sage/90 px-2 py-0.5 text-xs font-medium text-white shadow"
             >
               有參考圖
             </span>
           </div>
-          <div class="border-t border-brown/20"></div>
+          <div class="border-t-2 border-dashed border-terracotta/25"></div>
           <div class="p-3">
             <p class="truncate text-sm text-brown group-hover:text-terracotta">{{ material.name }}</p>
             <p v-if="material.origin || material.fabric_type" class="mt-0.5 text-xs text-taupe">
@@ -187,7 +187,7 @@ function hasShowcaseImage(material: Material): boolean {
       <div v-if="totalPages > 1" class="mt-8 flex items-center justify-center gap-2">
         <button
           type="button"
-          class="rounded border border-beige px-3 py-1 text-sm text-taupe transition hover:border-terracotta hover:text-terracotta disabled:cursor-not-allowed disabled:opacity-40"
+          class="rounded-full border border-beige px-3 py-1 text-sm text-taupe transition hover:border-terracotta hover:text-terracotta disabled:cursor-not-allowed disabled:opacity-40"
           :disabled="page <= 1"
           @click="goToPage(page - 1)"
         >
@@ -196,7 +196,7 @@ function hasShowcaseImage(material: Material): boolean {
         <span class="text-sm text-taupe">第 {{ page }} / {{ totalPages }} 頁</span>
         <button
           type="button"
-          class="rounded border border-beige px-3 py-1 text-sm text-taupe transition hover:border-terracotta hover:text-terracotta disabled:cursor-not-allowed disabled:opacity-40"
+          class="rounded-full border border-beige px-3 py-1 text-sm text-taupe transition hover:border-terracotta hover:text-terracotta disabled:cursor-not-allowed disabled:opacity-40"
           :disabled="page >= totalPages"
           @click="goToPage(page + 1)"
         >
