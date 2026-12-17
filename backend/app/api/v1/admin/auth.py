@@ -2,18 +2,19 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_admin_permission_codes, get_current_admin_user, get_db
+from app.api.rate_limit import auth_rate_limit, refresh_rate_limit
 from app.schemas.auth import AdminSelfUpdateRequest, AdminUserOut, LoginRequest, RefreshRequest, TokenResponse
 from app.services import auth_service
 
 router = APIRouter(prefix="/auth", tags=["admin-auth"])
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post("/login", response_model=TokenResponse, dependencies=[Depends(auth_rate_limit)])
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
     return auth_service.login_admin(db, payload.email, payload.password)
 
 
-@router.post("/refresh", response_model=TokenResponse)
+@router.post("/refresh", response_model=TokenResponse, dependencies=[Depends(refresh_rate_limit)])
 def refresh(payload: RefreshRequest, db: Session = Depends(get_db)) -> TokenResponse:
     return auth_service.refresh_tokens(db, payload.refresh_token, "admin_user")
 
@@ -30,7 +31,7 @@ def me(admin_user=Depends(get_current_admin_user)) -> AdminUserOut:
     )
 
 
-@router.put("/me", response_model=AdminUserOut)
+@router.put("/me", response_model=AdminUserOut, dependencies=[Depends(auth_rate_limit)])
 def update_me(
     payload: AdminSelfUpdateRequest,
     db: Session = Depends(get_db),
