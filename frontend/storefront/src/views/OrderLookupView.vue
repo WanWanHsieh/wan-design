@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import axios from 'axios'
 import { ref } from 'vue'
 import { apiClient, imageUrl } from '../api/client'
 import ImageLightbox from '../components/ImageLightbox.vue'
@@ -51,8 +52,11 @@ async function handleSearch() {
       params: { real_name: realName.value.trim(), phone: phone.value.trim() },
     })
     results.value = data
-  } catch {
-    error.value = '找不到符合的訂單,請確認姓名與電話是否輸入正確。'
+  } catch (e) {
+    error.value =
+      axios.isAxiosError(e) && e.response?.status === 429
+        ? '查詢太頻繁,請稍後再試。'
+        : '找不到符合的訂單,請確認姓名與電話是否輸入正確。'
   } finally {
     loading.value = false
   }

@@ -8,6 +8,10 @@ class Settings(BaseSettings):
 
     JWT_SECRET_KEY: str = "dev-only-secret"
     JWT_ALGORITHM: str = "HS256"
+    # Set RATE_LIMIT_ENABLED=false only for local debugging.
+    RATE_LIMIT_ENABLED: bool = True
+    # Which X-Forwarded-For entry (counted from the right) is the real visitor. 1 = last entry.
+    RATE_LIMIT_XFF_FROM_RIGHT: int = 1
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import axios from 'axios'
 import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
@@ -18,8 +19,12 @@ async function handleSubmit() {
     await auth.login(email.value, password.value)
     const redirect = (route.query.redirect as string) || '/'
     router.push(redirect)
-  } catch {
-    ElMessage.error('登入失敗,請確認帳號密碼')
+  } catch (e) {
+    ElMessage.error(
+      axios.isAxiosError(e) && e.response?.status === 429
+        ? '嘗試次數太多,請稍後再試'
+        : '登入失敗,請確認帳號密碼',
+    )
   } finally {
     loading.value = false
   }
