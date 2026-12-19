@@ -4,6 +4,8 @@
 
 **技術棧**：FastAPI（Python）· Vue 3＋TypeScript · PostgreSQL · Docker · Vercel／Render／Supabase／Cloudflare R2
 
+> 🎡 更多作品都在 **[小丸童樂園](https://wanwanhsieh.github.io/xiaowantong-park/)**
+
 ![前台商品列表](docs/images/storefront-home.png)
 
 ## 線上網址
