@@ -8,6 +8,7 @@ from app.core.security import hash_password
 from app.models.admin_user import AdminUser
 from app.models.rbac import Role
 from app.schemas.rbac import AdminUserCreate, AdminUserDetailOut, AdminUserListOut, AdminUserUpdate
+from app.services.auth_service import revoke_refresh_tokens
 
 router = APIRouter(prefix="/users", tags=["admin-users"])
 
@@ -97,6 +98,9 @@ def update_admin_user(
     if payload.password:
         user.password_hash = hash_password(payload.password)
 
+    if payload.password or payload.is_active is False:
+        revoke_refresh_tokens(db, "admin_user", user.id)
+
     if payload.role_ids is not None:
         user.roles = db.query(Role).filter(Role.id.in_(payload.role_ids)).all()
 
@@ -117,4 +121,5 @@ def delete_admin_user(
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "不能刪除自己的帳號")
     user = _get_active_user(db, user_id)
     user.deleted_at = datetime.now(timezone.utc)
+    revoke_refresh_tokens(db, "admin_user", user.id)
     db.commit()
