@@ -75,6 +75,7 @@ def _apply_variants(db: Session, product: Product, variants: list[ProductVariant
         v.id: v
         for v in db.query(ProductVariant)
         .filter(ProductVariant.product_id == product.id)
+        .order_by(ProductVariant.id)
         .with_for_update()
         .all()
     }
@@ -168,6 +169,8 @@ def create_product(db: Session, data: ProductCreate, created_by: int) -> Product
 
 
 def update_product(db: Session, product_id: int, data: ProductUpdate) -> Product:
+    # 先鎖商品再鎖規格,順序與下單、取消訂單一致,避免死結
+    db.query(Product.id).filter(Product.id == product_id).with_for_update().first()
     product = get_product(db, product_id)
     updates = data.model_dump(exclude_unset=True, exclude={"attribute_values", "variants"})
     # 庫存欄位:沒帶(exclude_unset)或明確帶 null 都視為不更新,避免覆寫庫存或違反 NOT NULL

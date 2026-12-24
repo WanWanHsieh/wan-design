@@ -14,7 +14,7 @@ from factories import (
 from sqlalchemy import event
 from sqlalchemy.dialects import postgresql
 
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, engine
 from app.models.order import Order
 from app.models.product_variant import ProductVariant
 from app.schemas.order import OrderUpdate
@@ -187,7 +187,7 @@ def stock_line(request, db):
 def test_restore_keeps_concurrent_stock_change(client, db, headers, monkeypatch, stock_line, action):
     target, line = stock_line
     order = _create(client, line)  # 庫存 8
-    _sell_elsewhere_before(monkeypatch, "_restore_stock_for_items", target, 3)
+    _sell_elsewhere_before(monkeypatch, "_lock_stock_rows", target, 3)
     if action == "delete":
         assert client.delete(f"{ADMIN_ORDERS}/{order['id']}", headers=headers).status_code == 204
     else:
@@ -199,7 +199,7 @@ def test_uncancel_sees_concurrent_stock_change(client, db, headers, monkeypatch,
     target, line = stock_line
     order = _create(client, line)
     _set_status(client, headers, order, "cancelled")  # 庫存 10
-    _sell_elsewhere_before(monkeypatch, "_decrement_stock_for_items", target, 9)
+    _sell_elsewhere_before(monkeypatch, "_lock_stock_rows", target, 9)
     assert _set_status(client, headers, order, "pending").status_code == 400  # 只剩 1,不夠 2
     assert _stock(db, target) == 1
 
@@ -207,12 +207,13 @@ def test_uncancel_sees_concurrent_stock_change(client, db, headers, monkeypatch,
 def test_adding_item_sees_concurrent_stock_change(client, db, headers, monkeypatch):
     product = make_stock_product(db, stock=10)
     order = _create(client, item(product, 2))  # 庫存 8
-    _sell_elsewhere_before(monkeypatch, "_build_order_items", product, 3)
+    _sell_elsewhere_before(monkeypatch, "_lock_stock_rows", product, 3)
     body = {"items": [item(product, 2), item(product, 1)]}
     assert client.put(f"{ADMIN_ORDERS}/{order['id']}", json=body, headers=headers).status_code == 200
     assert _stock(db, product) == 4  # 8 - 3 - 1
 
 
+@pytest.mark.skipif(engine.dialect.name == "postgresql", reason="有列鎖時別人改不到,會一直等待")
 def test_ordering_variant_sees_concurrent_stock_change(client, db, monkeypatch):
     product = make_stock_product(db, stock=0)
     variant = make_variant(db, product, stock=5)
