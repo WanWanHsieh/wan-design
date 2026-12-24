@@ -4,13 +4,14 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
 import pytest
-from factories import PASSWORD, item, make_admin, make_stock_product, order_payload
+from factories import PASSWORD, item, make_admin, make_stock_product, make_variant, order_payload
 from fastapi import HTTPException
 
 from app.db.session import SessionLocal, engine
 from app.models.admin_user import AdminUser, RefreshToken
 from app.schemas.order import OrderCreate, OrderUpdate
-from app.services import auth_service, order_service
+from app.schemas.product import ProductUpdate
+from app.services import auth_service, order_service, product_service
 
 pytestmark = pytest.mark.skipif(engine.dialect.name != "postgresql", reason="需要 PostgreSQL 的列鎖")
 ROUNDS = 10
@@ -71,6 +72,65 @@ def test_last_item_is_sold_only_once(db):
     assert results.count(400) == 4
     db.refresh(product)
     assert product.stock_quantity == 0
+
+
+def _delete(order_id):
+    return lambda s: order_service.delete_order(s, order_id)
+
+
+def _create(*items):
+    data = OrderCreate(**order_payload(*items))
+    return lambda s: order_service.create_order(s, data).id
+
+
+def test_orders_with_products_in_opposite_order_do_not_deadlock(db):
+    products = [make_stock_product(db, stock=1000) for _ in range(4)]
+    lines = [item(p, 1) for p in products]
+    for _ in range(ROUNDS):
+        ids = _run_together(*[_create(*lines), _create(*lines[::-1])] * 3)
+        _run_together(
+            _cancel(ids[0]), _delete(ids[1]), _delete(ids[2]), _create(*lines), _create(*lines[::-1])
+        )
+    for product in products:
+        db.refresh(product)
+        assert product.stock_quantity == 1000 - ROUNDS * 5
+
+
+def test_editing_order_lines_while_ordering_does_not_deadlock(db):
+    first, second = (make_stock_product(db, stock=1000) for _ in range(2))
+    for _ in range(ROUNDS):
+        a, b = _order(first, 1), _order(second, 1)
+
+        def swap(order_id, product):
+            data = OrderUpdate(items=[item(product, 1)])
+            return lambda s: order_service.update_order(s, order_id, data).id
+
+        _run_together(swap(a, second), swap(b, first), _create(item(second), item(first)))
+    for product in (first, second):
+        db.refresh(product)
+        assert product.stock_quantity == 1000 - ROUNDS * 2
+
+
+def test_product_edit_while_ordering_variants_does_not_deadlock(db):
+    product = make_stock_product(db, stock=0)
+    variants = [make_variant(db, product, stock=1000, track_stock=True) for _ in range(3)]
+    ids = [v.id for v in variants]
+    lines = [item(product, 1, variant_id=i) for i in ids]
+
+    def edit(n):
+        changed = [{"id": i, "sku": f"V-{i}", "name": f"規格 {i}", "price": 100 + n} for i in ids[::-1]]
+        data = ProductUpdate(name=f"改名 {n}", variants=changed)
+        return lambda s: product_service.update_product(s, product.id, data).id
+
+    for n in range(ROUNDS):
+        [order_id] = _run_together(_create(*lines))
+        results = _run_together(
+            edit(n), edit(n + 100), _cancel(order_id), _create(*lines), _create(*lines[::-1])
+        )
+        assert results[:3] == [product.id, product.id, "cancelled"]
+    for variant in variants:
+        db.refresh(variant)
+        assert variant.stock_quantity == 1000 - ROUNDS * 2
 
 
 def _new_token(email, password=PASSWORD) -> str:

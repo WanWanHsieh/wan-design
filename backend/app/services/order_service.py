@@ -43,6 +43,18 @@ def _lock_fresh(db: Session, query):
     return query.populate_existing().with_for_update().first()
 
 
+def _lock_stock_rows(db: Session, items: list[OrderItem | OrderItemIn]) -> None:
+    """動庫存前,先把這次會用到的列一次鎖好:先商品、後規格,各自依 id 順序。
+
+    所有會鎖庫存的流程(含商品編輯)都照這個順序,才不會互相等待而死結。
+    """
+    product_ids = {item.product_id for item in items if item.product_id is not None}
+    variant_ids = {item.variant_id for item in items if item.variant_id is not None}
+    for model, ids in ((Product, product_ids), (ProductVariant, variant_ids)):
+        if ids:
+            db.query(model.id).filter(model.id.in_(ids)).order_by(model.id).with_for_update().all()
+
+
 def _restore_stock_for_items(db: Session, items: list[OrderItem]) -> None:
     for item in items:
         if item.material_id is not None or item.product_id is None:
@@ -236,6 +248,7 @@ def _build_order_items(
 
 
 def create_order(db: Session, data: OrderCreate) -> Order:
+    _lock_stock_rows(db, data.items)
     order_items, total_amount = _build_order_items(db, data.items)
 
     order = Order(
@@ -309,6 +322,11 @@ def update_order(db: Session, order_id: int, data: OrderUpdate) -> Order:
     else:
         kept, removed, added_inputs = list(order.items), [], []
 
+    moved = removed + added_inputs
+    if stock_was_reserved != will_reserve:
+        moved = moved + kept
+    _lock_stock_rows(db, moved)
+
     # 庫存不變式:訂單非 cancelled 時,所有現貨品項(material_id 為空且 track_stock)都已預留
     if stock_was_reserved:
         # 被移除的品項一定退回;若訂單同時改為取消,保留的品項也退回
@@ -375,6 +393,7 @@ def delete_order(db: Session, order_id: int) -> None:
     _lock_orders(db, order_id)
     order = get_order(db, order_id)
     if order.status != "cancelled":
+        _lock_stock_rows(db, order.items)
         _restore_stock_for_items(db, order.items)
     db.delete(order)
     db.commit()
