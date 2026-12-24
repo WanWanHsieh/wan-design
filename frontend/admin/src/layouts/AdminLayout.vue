@@ -50,9 +50,17 @@ async function handleAccountSave() {
       full_name: accountForm.full_name,
       new_password: accountForm.new_password || null,
     })
-    await auth.fetchMe()
-    ElMessage.success('帳號資料已更新')
     accountDialogVisible.value = false
+    if (accountForm.new_password) {
+      if (!(await auth.reloginWithNewPassword(accountForm.email, accountForm.new_password))) {
+        ElMessage.warning('密碼已更新,請稍後用新密碼重新登入')
+        router.push({ name: 'login' })
+        return
+      }
+    } else {
+      await auth.fetchMe()
+    }
+    ElMessage.success('帳號資料已更新')
   } catch (err: any) {
     ElMessage.error(err?.response?.data?.detail ?? '更新失敗,請確認目前密碼是否正確')
   } finally {

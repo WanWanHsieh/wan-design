@@ -29,6 +29,16 @@ export const useAuthStore = defineStore('auth', {
       this.setTokens(data.access_token, data.refresh_token)
       await this.fetchMe()
     },
+    // 改密碼會撤銷所有裝置的登入憑證,用新密碼換一組新的;失敗就登出並回傳 false
+    async reloginWithNewPassword(email: string, password: string): Promise<boolean> {
+      try {
+        await this.login(email, password)
+        return true
+      } catch {
+        this.logout()
+        return false
+      }
+    },
     async fetchMe() {
       const { data } = await axios.get<AdminUser>(`${API_BASE_URL}/api/v1/admin/auth/me`, {
         headers: { Authorization: `Bearer ${this.accessToken}` },

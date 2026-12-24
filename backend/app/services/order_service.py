@@ -15,6 +15,11 @@ from app.schemas.order import ORDER_STATUSES, OrderCreate, OrderItemIn, OrderUpd
 from app.services import line_service, notification_service
 
 
+_NOT_NULL_ORDER_FIELDS = (
+    "customer_name", "phone", "shipping_method", "expected_delivery_date", "status", "adjustment_amount",
+)
+
+
 def _order_query(db: Session):
     items = selectinload(Order.items)
     return db.query(Order).options(
@@ -28,18 +33,26 @@ def _generate_order_no() -> str:
     return f"ORD-{today}-{uuid.uuid4().hex[:6].upper()}"
 
 
+def _lock_fresh(db: Session, query):
+    """鎖住庫存列並讀進最新值。
+
+    只加 with_for_update 時,session 內已載入的物件會沿用舊值,覆蓋期間其他交易改過的庫存。
+    本專案 autoflush=False,重讀前要先 flush,否則同一交易稍早尚未寫入的扣庫存會被洗掉。
+    """
+    db.flush()
+    return query.populate_existing().with_for_update().first()
+
+
 def _restore_stock_for_items(db: Session, items: list[OrderItem]) -> None:
     for item in items:
         if item.material_id is not None or item.product_id is None:
             continue
         if item.variant_id is not None:
-            variant = (
-                db.query(ProductVariant).filter(ProductVariant.id == item.variant_id).with_for_update().first()
-            )
+            variant = _lock_fresh(db, db.query(ProductVariant).filter(ProductVariant.id == item.variant_id))
             if variant is not None and variant.track_stock:
                 variant.stock_quantity += item.quantity
             continue
-        product = db.query(Product).filter(Product.id == item.product_id).with_for_update().first()
+        product = _lock_fresh(db, db.query(Product).filter(Product.id == item.product_id))
         if product is not None and product.track_stock:
             product.stock_quantity += item.quantity
 
@@ -49,9 +62,7 @@ def _decrement_stock_for_items(db: Session, items: list[OrderItem]) -> None:
         if item.material_id is not None or item.product_id is None:
             continue
         if item.variant_id is not None:
-            variant = (
-                db.query(ProductVariant).filter(ProductVariant.id == item.variant_id).with_for_update().first()
-            )
+            variant = _lock_fresh(db, db.query(ProductVariant).filter(ProductVariant.id == item.variant_id))
             if variant is not None and variant.track_stock:
                 if variant.stock_quantity < item.quantity:
                     raise HTTPException(
@@ -59,7 +70,7 @@ def _decrement_stock_for_items(db: Session, items: list[OrderItem]) -> None:
                     )
                 variant.stock_quantity -= item.quantity
             continue
-        product = db.query(Product).filter(Product.id == item.product_id).with_for_update().first()
+        product = _lock_fresh(db, db.query(Product).filter(Product.id == item.product_id))
         if product is not None and product.track_stock:
             if product.stock_quantity < item.quantity:
                 raise HTTPException(
@@ -115,15 +126,13 @@ def _resolve_variant(db: Session, product: Product, variant_id: int | None) -> P
         return None
     if variant_id is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"商品「{product.name}」需要選擇規格")
-    variant = (
-        db.query(ProductVariant)
-        .filter(
+    variant = _lock_fresh(
+        db,
+        db.query(ProductVariant).filter(
             ProductVariant.id == variant_id,
             ProductVariant.product_id == product.id,
             ProductVariant.is_active.is_(True),
-        )
-        .with_for_update()
-        .first()
+        ),
     )
     if variant is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"商品「{product.name}」的規格不存在或已停用")
@@ -137,11 +146,11 @@ def _build_order_items(
     total_amount = 0.0
 
     for item in items:
-        product = (
-            db.query(Product)
-            .filter(Product.id == item.product_id, Product.deleted_at.is_(None), Product.status == "active")
-            .with_for_update()
-            .first()
+        product = _lock_fresh(
+            db,
+            db.query(Product).filter(
+                Product.id == item.product_id, Product.deleted_at.is_(None), Product.status == "active"
+            ),
         )
         if product is None:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Product {item.product_id} not found")
@@ -263,7 +272,13 @@ def get_order(db: Session, order_id: int) -> Order:
     return order
 
 
+def _lock_orders(db: Session, *order_ids: int) -> None:
+    """載入訂單前先鎖住,避免同一張訂單同時被取消/刪除/合併兩次而重複退庫存。固定依 id 順序以免死結。"""
+    db.query(Order.id).filter(Order.id.in_(order_ids)).order_by(Order.id).with_for_update().all()
+
+
 def update_order(db: Session, order_id: int, data: OrderUpdate) -> Order:
+    _lock_orders(db, order_id)
     order = get_order(db, order_id)
     previous_status = order.status
     stock_was_reserved = previous_status != "cancelled"
@@ -272,6 +287,10 @@ def update_order(db: Session, order_id: int, data: OrderUpdate) -> Order:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid status")
 
     updates = data.model_dump(exclude_unset=True, exclude={"items"})
+    # 不可為空的欄位明確帶 null 時視為不更新(與商品編輯一致),避免計算出錯或違反 NOT NULL
+    for field in _NOT_NULL_ORDER_FIELDS:
+        if field in updates and updates[field] is None:
+            del updates[field]
     for field, value in updates.items():
         setattr(order, field, value)
 
@@ -324,6 +343,7 @@ def merge_orders(db: Session, primary_order_id: int, secondary_order_id: int) ->
     if primary_order_id == secondary_order_id:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "不能合併同一張訂單")
 
+    _lock_orders(db, primary_order_id, secondary_order_id)
     primary = get_order(db, primary_order_id)
     secondary = get_order(db, secondary_order_id)
 
@@ -352,6 +372,7 @@ def merge_orders(db: Session, primary_order_id: int, secondary_order_id: int) ->
 
 
 def delete_order(db: Session, order_id: int) -> None:
+    _lock_orders(db, order_id)
     order = get_order(db, order_id)
     if order.status != "cancelled":
         _restore_stock_for_items(db, order.items)

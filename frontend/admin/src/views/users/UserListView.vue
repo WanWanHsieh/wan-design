@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { apiClient } from '../../api/client'
+import { useAuthStore } from '../../stores/auth'
 import type { Role } from '../../types'
 
 interface AdminUserListItem {
@@ -15,6 +17,9 @@ interface AdminUserListItem {
 interface AdminUserDetail extends AdminUserListItem {
   role_ids: number[]
 }
+
+const auth = useAuthStore()
+const router = useRouter()
 
 const users = ref<AdminUserListItem[]>([])
 const roles = ref<Role[]>([])
@@ -70,6 +75,13 @@ async function handleSave() {
       }
       if (form.value.password) payload.password = form.value.password
       await apiClient.put(`/api/v1/admin/users/${editingId.value}`, payload)
+      if (form.value.password && editingId.value === auth.user?.id) {
+        if (!(await auth.reloginWithNewPassword(form.value.email, form.value.password))) {
+          ElMessage.warning('密碼已更新,請稍後用新密碼重新登入')
+          router.push({ name: 'login' })
+          return
+        }
+      }
       ElMessage.success('已更新後台人員')
     }
     dialogVisible.value = false
