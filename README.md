@@ -24,6 +24,7 @@
 - [實作重點](#實作重點)
 - [專案結構](#專案結構)
 - [本機開發](#本機開發docker-compose)
+- [測試](#測試)
 - [已知限制與後續規劃](#已知限制與後續規劃)
 
 ## 功能
@@ -146,8 +147,22 @@ cd frontend/storefront && npm install && npm run dev
 cd frontend/admin && npm install && npm run dev
 ```
 
+## 測試
+
+```bash
+cd backend
+pip install -e ".[dev]"
+pytest
+```
+
+測試不會讀 `backend/.env`，預設使用暫存的 SQLite，LINE／Email／R2 都換成假的。
+要改用本機 PostgreSQL，請設定 `TEST_DATABASE_URL`：主機必須是 localhost，資料庫名稱要以 `test_` 開頭或 `_test` 結尾，否則測試會直接中止。
+**測試會清空該資料庫的資料表。**
+
+push 到 `main` 或開 PR 時，GitHub Actions 會跑後端 pytest 和兩個前端的 build（`.github/workflows/test.yml`）。
+
 ## 已知限制與後續規劃
 
-- **還沒有自動化測試與 CI 檢查**：目前靠手動測試，下一步優先補訂單／庫存的 pytest 測試，並在 GitHub Actions 跑 lint 和測試。
+- 自動化測試目前只涵蓋訂單金額、庫存、商品編輯與後台登入／權限（加上限流）；合併訂單、訂單查詢、品項完成狀態、布料、分類、批次匯入、圖片上傳與前端畫面還沒有測試，CI 也還沒有 lint。一般測試用 SQLite，同時取消、下單與換發憑證的併發測試需要 PostgreSQL（未設定 `TEST_DATABASE_URL` 時會略過）；Alembic migration 還沒有測試。
 - 後端在 Render 免費方案，閒置一段時間後第一次請求較慢。
 - 付款目前採匯款／貨到付款，由店家人工對帳，尚未串接線上金流。
