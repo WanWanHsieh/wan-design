@@ -4,7 +4,7 @@ from app.core.config import settings
 from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.models.admin_user import AdminUser
-from app.models.rbac import Permission, Role
+from app.models.rbac import SUPER_ADMIN_ROLE, Permission, Role
 
 DEFAULT_PERMISSIONS = [
     ("products.read", "檢視商品/分類"),
@@ -24,7 +24,7 @@ DEFAULT_PERMISSIONS = [
 ]
 
 DEFAULT_ROLES = {
-    "SuperAdmin": [code for code, _ in DEFAULT_PERMISSIONS],
+    SUPER_ADMIN_ROLE: [code for code, _ in DEFAULT_PERMISSIONS],
     "ProductManager": ["products.read", "products.write", "categories.read", "categories.write"],
     "MaterialManager": ["materials.read", "materials.write"],
     "OrderManager": ["orders.read", "orders.write"],
@@ -66,13 +66,14 @@ def seed_bootstrap_admin(db: Session, roles_by_name: dict[str, Role]) -> None:
     existing = db.query(AdminUser).filter(AdminUser.email == settings.BOOTSTRAP_ADMIN_EMAIL).first()
     if existing is not None:
         return
+    settings.check_bootstrap_password()
     admin_user = AdminUser(
         email=settings.BOOTSTRAP_ADMIN_EMAIL,
         password_hash=hash_password(settings.BOOTSTRAP_ADMIN_PASSWORD),
         full_name=settings.BOOTSTRAP_ADMIN_NAME,
         is_active=True,
     )
-    admin_user.roles = [roles_by_name["SuperAdmin"]]
+    admin_user.roles = [roles_by_name[SUPER_ADMIN_ROLE]]
     db.add(admin_user)
     db.commit()
 

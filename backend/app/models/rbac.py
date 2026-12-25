@@ -3,6 +3,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin
 
+# 這個名稱代表最高權限(init_db 會依名稱補滿權限),所以不可改名、刪除、縮減或另外建立
+SUPER_ADMIN_ROLE = "SuperAdmin"
+
 
 class Role(Base, TimestampMixin):
     __tablename__ = "roles"

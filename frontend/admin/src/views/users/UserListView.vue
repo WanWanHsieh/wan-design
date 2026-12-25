@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { apiClient } from '../../api/client'
+import { apiErrorMessage } from '../../utils/apiError'
 import { useAuthStore } from '../../stores/auth'
 import type { Role } from '../../types'
 
@@ -86,8 +87,9 @@ async function handleSave() {
     }
     dialogVisible.value = false
     await loadData()
-  } catch {
-    ElMessage.error(editingId.value === null ? '建立失敗,請確認 Email 是否重複' : '更新失敗,請確認 Email 是否重複')
+  } catch (err: unknown) {
+    const fallback = editingId.value === null ? '建立失敗,請確認 Email 是否重複' : '更新失敗,請確認 Email 是否重複'
+    ElMessage.error(apiErrorMessage(err, fallback))
   }
 }
 
@@ -106,9 +108,7 @@ async function handleDelete(row: AdminUserListItem) {
     ElMessage.success('已刪除')
     await loadData()
   } catch (err: unknown) {
-    const message =
-      (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? '刪除失敗'
-    ElMessage.error(message)
+    ElMessage.error(apiErrorMessage(err, '刪除失敗'))
   }
 }
 

@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
@@ -53,6 +53,12 @@ def get_admin_permission_codes(admin_user: AdminUser) -> set[str]:
         for permission in role.permissions:
             codes.add(permission.code)
     return codes
+
+
+def ensure_within_own_permissions(admin_user: AdminUser, codes: Iterable[str]) -> None:
+    """不能授予、也不能更動超出自己權限的東西,避免有人把自己升成最高權限。"""
+    if not set(codes) <= get_admin_permission_codes(admin_user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "不能授予或更動超出自己權限的帳號或角色")
 
 
 def require_permission(permission_code: str) -> Callable[[AdminUser], AdminUser]:
