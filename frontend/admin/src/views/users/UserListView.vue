@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { apiClient } from '../../api/client'
 import { apiErrorMessage } from '../../utils/apiError'
+import { isPasswordTooShort, PASSWORD_HINT } from '../../utils/password'
 import { useAuthStore } from '../../stores/auth'
 import type { Role } from '../../types'
 
@@ -63,6 +64,11 @@ async function openEdit(row: AdminUserListItem) {
 }
 
 async function handleSave() {
+  // 新增時必填;編輯時留空代表不變更
+  if ((editingId.value === null || form.value.password) && isPasswordTooShort(form.value.password)) {
+    ElMessage.error(`密碼${PASSWORD_HINT}`)
+    return
+  }
   try {
     if (editingId.value === null) {
       await apiClient.post('/api/v1/admin/users', form.value)
@@ -178,7 +184,7 @@ onMounted(loadData)
           <el-input v-model="form.email" />
         </el-form-item>
         <el-form-item :label="editingId === null ? '密碼' : '新密碼(留空則不變更)'">
-          <el-input v-model="form.password" type="password" show-password />
+          <el-input v-model="form.password" type="password" show-password :placeholder="PASSWORD_HINT" />
         </el-form-item>
         <el-form-item label="姓名">
           <el-input v-model="form.full_name" />

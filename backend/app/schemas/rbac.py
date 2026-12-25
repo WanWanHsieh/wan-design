@@ -1,5 +1,7 @@
 from pydantic import BaseModel
 
+from app.schemas.auth import NewAdminPassword
+
 
 class PermissionOut(BaseModel):
     id: int
@@ -34,7 +36,7 @@ class RoleUpdate(BaseModel):
 
 class AdminUserCreate(BaseModel):
     email: str
-    password: str
+    password: NewAdminPassword
     full_name: str
     role_ids: list[int] = []
 
@@ -43,7 +45,7 @@ class AdminUserUpdate(BaseModel):
     email: str | None = None
     full_name: str | None = None
     is_active: bool | None = None
-    password: str | None = None
+    password: NewAdminPassword | None = None
     role_ids: list[int] | None = None
 
 

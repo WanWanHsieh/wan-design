@@ -5,6 +5,8 @@ import { ElMessage } from 'element-plus'
 import { Bell, Box, Goods, List, Lock, Menu as MenuIcon, Scissor, User } from '@element-plus/icons-vue'
 import { useAuthStore } from '../stores/auth'
 import { apiClient } from '../api/client'
+import { apiErrorMessage } from '../utils/apiError'
+import { isPasswordTooShort, PASSWORD_HINT } from '../utils/password'
 import type { Product } from '../types'
 import logo from '../images/logo.png'
 
@@ -38,6 +40,10 @@ async function handleAccountSave() {
     ElMessage.error('請輸入目前密碼以確認身份')
     return
   }
+  if (accountForm.new_password && isPasswordTooShort(accountForm.new_password)) {
+    ElMessage.error(`新密碼${PASSWORD_HINT}`)
+    return
+  }
   if (accountForm.new_password && accountForm.new_password !== accountForm.confirm_password) {
     ElMessage.error('新密碼與確認密碼不一致')
     return
@@ -61,8 +67,8 @@ async function handleAccountSave() {
       await auth.fetchMe()
     }
     ElMessage.success('帳號資料已更新')
-  } catch (err: any) {
-    ElMessage.error(err?.response?.data?.detail ?? '更新失敗,請確認目前密碼是否正確')
+  } catch (err: unknown) {
+    ElMessage.error(apiErrorMessage(err, '更新失敗,請確認目前密碼是否正確'))
   } finally {
     accountSaving.value = false
   }
@@ -275,7 +281,7 @@ function closeMobileMenu() {
           <el-input v-model="accountForm.full_name" />
         </el-form-item>
         <el-form-item label="新密碼(留空表示不更改)">
-          <el-input v-model="accountForm.new_password" type="password" show-password />
+          <el-input v-model="accountForm.new_password" type="password" show-password :placeholder="PASSWORD_HINT" />
         </el-form-item>
         <el-form-item v-if="accountForm.new_password" label="確認新密碼">
           <el-input v-model="accountForm.confirm_password" type="password" show-password />
