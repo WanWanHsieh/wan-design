@@ -83,7 +83,7 @@ def test_cannot_grant_role_beyond_own_permissions(client, db, owner, manager):
     promote = client.put(f"{USERS}/{manager.id}", json={"role_ids": [owner_role]}, headers=headers)
     create = client.post(
         USERS,
-        json={"email": "x@example.com", "password": "p", "full_name": "x", "role_ids": [owner_role]},
+        json={"email": "x@example.com", "password": "long-enough-pw", "full_name": "x", "role_ids": [owner_role]},
         headers=headers,
     )
     assert (promote.status_code, create.status_code) == (403, 403)
@@ -92,7 +92,7 @@ def test_cannot_grant_role_beyond_own_permissions(client, db, owner, manager):
     assert db.query(AdminUser).filter(AdminUser.email == "x@example.com").first() is None
 
 
-@pytest.mark.parametrize("body", [{"password": "stolen"}, {"email": "a@example.com"}, {"is_active": False}, {"role_ids": []}])
+@pytest.mark.parametrize("body", [{"password": "stolen-password"}, {"email": "a@example.com"}, {"is_active": False}, {"role_ids": []}])
 def test_cannot_change_more_privileged_account(client, db, owner, manager, body):
     before = (owner.password_hash, owner.email)
     assert client.put(f"{USERS}/{owner.id}", json=body, headers=auth_header(manager)).status_code == 403
