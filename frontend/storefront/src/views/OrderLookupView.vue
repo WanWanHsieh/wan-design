@@ -107,6 +107,8 @@ async function handleSearch() {
       沒有查到符合的訂單。
     </p>
 
+    <p v-if="results.length" class="mb-3 text-sm text-taupe">為保護個人資料，電話與地址只顯示一部分。</p>
+
     <div class="space-y-6">
       <div
         v-for="result in results"

@@ -1,6 +1,7 @@
+import re
 from datetime import date, datetime
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_serializer, model_validator
 
 SHIPPING_METHODS = {"family_mart", "seven_eleven", "address"}
 ORDER_STATUSES = {"pending", "shipped", "completed", "cancelled"}
@@ -126,6 +127,34 @@ class OrderOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# 開頭的郵遞區號、縣市、鄉鎮市區(都可省略)
+_ADDRESS_AREA = re.compile(r"^\s*\d*\s*(?:.{2}[縣市])?(?:.{1,3}?[區鄉鎮市])?")
+_MASK = "***"
+
+
+def mask_phone(phone: str) -> str:
+    """0912345678 -> 0912***678;太短的號碼只留末兩碼。"""
+    phone = phone.strip()
+    return f"{phone[:4]}{_MASK}{phone[-3:]}" if len(phone) >= 9 else f"{_MASK}{phone[-2:]}"
+
+
+def mask_address(address: str) -> str:
+    """只留縣市與鄉鎮市區;看不出地區時全部遮住。"""
+    return f"{_ADDRESS_AREA.match(address).group().strip()}{_MASK}"
+
+
+class OrderLookupOut(OrderOut):
+    """前台查訂單不需登入,知道姓名與電話就能查,所以地址與電話只回傳一部分。"""
+
+    @field_serializer("phone")
+    def _mask_phone(self, value: str) -> str:
+        return mask_phone(value)
+
+    @field_serializer("shipping_address")
+    def _mask_address(self, value: str | None) -> str | None:
+        return mask_address(value) if value else value
 
 
 class OrderListItemOut(BaseModel):
