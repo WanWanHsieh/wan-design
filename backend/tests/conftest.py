@@ -35,6 +35,7 @@ except UnsafeTestDatabaseError as exc:
     pytest.exit(f"中止測試,資料庫不是測試用:{exc}", returncode=3)
 
 TEST_ENV = {
+    "RENDER": "false",
     "DATABASE_URL": TEST_DATABASE_URL,
     "JWT_SECRET_KEY": "test-only-secret",
     "JWT_ALGORITHM": "HS256",

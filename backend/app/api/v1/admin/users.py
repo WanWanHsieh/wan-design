@@ -3,7 +3,13 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session, selectinload
 
-from app.api.deps import get_current_admin_user, get_db, require_permission
+from app.api.deps import (
+    ensure_within_own_permissions,
+    get_admin_permission_codes,
+    get_current_admin_user,
+    get_db,
+    require_permission,
+)
 from app.core.security import hash_password
 from app.models.admin_user import AdminUser
 from app.models.rbac import Role
@@ -28,6 +34,12 @@ def _get_active_user(db: Session, user_id: int) -> AdminUser:
     if user is None or user.deleted_at is not None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
     return user
+
+
+def _get_assignable_roles(db: Session, role_ids: list[int], current_admin: AdminUser) -> list[Role]:
+    roles = db.query(Role).filter(Role.id.in_(role_ids)).all()
+    ensure_within_own_permissions(current_admin, (p.code for r in roles for p in r.permissions))
+    return roles
 
 
 @router.get(
@@ -58,7 +70,11 @@ def get_admin_user(user_id: int, db: Session = Depends(get_db)) -> AdminUserDeta
     "", response_model=AdminUserListOut, status_code=201,
     dependencies=[Depends(require_permission("users.write"))],
 )
-def create_admin_user(payload: AdminUserCreate, db: Session = Depends(get_db)) -> AdminUserListOut:
+def create_admin_user(
+    payload: AdminUserCreate,
+    db: Session = Depends(get_db),
+    current_admin: AdminUser = Depends(get_current_admin_user),
+) -> AdminUserListOut:
     if db.query(AdminUser).filter(AdminUser.email == payload.email).first() is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Email already exists")
     user = AdminUser(
@@ -67,7 +83,7 @@ def create_admin_user(payload: AdminUserCreate, db: Session = Depends(get_db)) -
         full_name=payload.full_name,
     )
     if payload.role_ids:
-        user.roles = db.query(Role).filter(Role.id.in_(payload.role_ids)).all()
+        user.roles = _get_assignable_roles(db, payload.role_ids, current_admin)
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -79,9 +95,17 @@ def create_admin_user(payload: AdminUserCreate, db: Session = Depends(get_db)) -
     dependencies=[Depends(require_permission("users.write"))],
 )
 def update_admin_user(
-    user_id: int, payload: AdminUserUpdate, db: Session = Depends(get_db)
+    user_id: int,
+    payload: AdminUserUpdate,
+    db: Session = Depends(get_db),
+    current_admin: AdminUser = Depends(get_current_admin_user),
 ) -> AdminUserListOut:
     user = _get_active_user(db, user_id)
+    # 先檢查對象:否則可以重設最高權限者的密碼,再用對方帳號登入
+    ensure_within_own_permissions(current_admin, get_admin_permission_codes(user))
+    new_roles = (
+        _get_assignable_roles(db, payload.role_ids, current_admin) if payload.role_ids is not None else None
+    )
 
     if payload.email and payload.email != user.email:
         existing = db.query(AdminUser).filter(AdminUser.email == payload.email).first()
@@ -101,8 +125,8 @@ def update_admin_user(
     if payload.password or payload.is_active is False:
         revoke_refresh_tokens(db, "admin_user", user.id)
 
-    if payload.role_ids is not None:
-        user.roles = db.query(Role).filter(Role.id.in_(payload.role_ids)).all()
+    if new_roles is not None:
+        user.roles = new_roles
 
     db.commit()
     db.refresh(user)
@@ -120,6 +144,7 @@ def delete_admin_user(
     if user_id == current_admin.id:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "不能刪除自己的帳號")
     user = _get_active_user(db, user_id)
+    ensure_within_own_permissions(current_admin, get_admin_permission_codes(user))
     user.deleted_at = datetime.now(timezone.utc)
     revoke_refresh_tokens(db, "admin_user", user.id)
     db.commit()

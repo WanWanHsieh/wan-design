@@ -578,7 +578,7 @@ async function handleSubmit() {
                 :value="row.item.quantity"
                 type="number"
                 min="1"
-                :max="row.product.stock_quantity"
+                :max="Math.min(row.product.stock_quantity, 999)"
                 class="w-16 rounded-lg border border-beige px-2 py-1 text-sm focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
                 @change="updateCartQuantity(row.product.id, Number(($event.target as HTMLInputElement).value))"
               />
@@ -705,6 +705,7 @@ async function handleSubmit() {
                 v-model.number="item.quantity"
                 type="number"
                 min="1"
+                max="999"
                 required
                 class="mt-1 w-full rounded-lg border border-beige bg-white px-2 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
               />
@@ -790,6 +791,7 @@ async function handleSubmit() {
             <input
               v-model="shippingStoreCode"
               type="text"
+              maxlength="50"
               required
               placeholder="請輸入門市店號"
               class="mt-1 w-full rounded-lg border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
@@ -818,6 +820,7 @@ async function handleSubmit() {
             <input
               v-model="shippingAddress"
               type="text"
+              maxlength="255"
               required
               placeholder="請輸入完整收件地址"
               class="mt-1 w-full rounded-lg border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
@@ -849,6 +852,7 @@ async function handleSubmit() {
           <textarea
             v-model="notes"
             rows="3"
+            maxlength="900"
             placeholder="有其他需求嗎?例如指定包裝方式、尺寸調整等"
             class="w-full rounded-lg border border-beige px-3 py-2 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
           />

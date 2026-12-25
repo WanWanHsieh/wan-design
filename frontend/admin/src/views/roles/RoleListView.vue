@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { apiClient } from '../../api/client'
+import { apiErrorMessage } from '../../utils/apiError'
 import type { Permission, Role } from '../../types'
 
 const roles = ref<Role[]>([])
@@ -45,8 +46,8 @@ async function handleSave() {
     dialogVisible.value = false
     ElMessage.success('已儲存')
     await loadData()
-  } catch {
-    ElMessage.error('儲存失敗')
+  } catch (err: unknown) {
+    ElMessage.error(apiErrorMessage(err, '儲存失敗'))
   }
 }
 

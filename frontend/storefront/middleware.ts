@@ -8,8 +8,10 @@ export const config = {
   matcher: ['/products/:slug*', '/materials/:id*'],
 }
 
+// Match crawler names only. In-app browsers put the bare app name in their UA
+// (e.g. "Safari Line/14.0.0"), so matching "line" would serve real customers a blank page.
 const BOT_UA_PATTERN =
-  /facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|telegrambot|whatsapp|discordbot|pinterest|redditbot|skypeuripreview|vkshare|line|applebot/i
+  /facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|telegrambot|whatsapp|discordbot|pinterestbot|redditbot|skypeuripreview|vkshare|line-poker|applebot/i
 
 const API_BASE = 'https://wan-design-backend.onrender.com'
 const UPLOADS_BASE = 'https://pub-7d8992ec79004455bb975d4ecd25dd6d.r2.dev'

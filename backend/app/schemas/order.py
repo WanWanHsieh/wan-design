@@ -14,6 +14,12 @@ class OrderItemIn(BaseModel):
     quantity: int = Field(gt=0)
 
 
+class CheckoutItemIn(OrderItemIn):
+    """前台任何人都能送單,所以另設上限;後台編輯不受此限。"""
+
+    quantity: int = Field(gt=0, le=999)
+
+
 class AdminOrderItemIn(OrderItemIn):
     custom_note: str | None = None
     extra_charge: float = 0
@@ -69,11 +75,11 @@ class OrderCreate(BaseModel):
     customer_name: str = Field(min_length=1, max_length=100)
     phone: str = Field(min_length=1, max_length=20)
     shipping_method: str
-    shipping_store_code: str | None = None
-    shipping_address: str | None = None
+    shipping_store_code: str | None = Field(default=None, max_length=50)
+    shipping_address: str | None = Field(default=None, max_length=255)
     expected_delivery_date: date
-    notes: str | None = None
-    items: list[OrderItemIn] = Field(min_length=1)
+    notes: str | None = Field(default=None, max_length=1000)
+    items: list[CheckoutItemIn] = Field(min_length=1, max_length=100)
 
     @model_validator(mode="after")
     def validate_shipping_fields(self) -> "OrderCreate":
