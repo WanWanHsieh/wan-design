@@ -2,6 +2,7 @@ import csv
 import io
 import random
 import zipfile
+from typing import BinaryIO
 from zipfile import ZipFile
 
 from sqlalchemy.orm import Session
@@ -15,6 +16,7 @@ from app.services import image_service, storage_service
 
 UNAMBIGUOUS_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+MAX_IMAGE_BYTES = 15 * 1024 * 1024  # 解壓縮後,和單張上傳的上限相同
 
 UNIT_LABELS_TO_CODE = {
     "公尺": "meter",
@@ -56,11 +58,11 @@ def _read_csv_rows(csv_bytes: bytes) -> list[dict]:
     return rows
 
 
-def _open_zip(zip_bytes: bytes | None) -> ZipFile | None:
-    if not zip_bytes:
+def _open_zip(zip_source: BinaryIO | None) -> ZipFile | None:
+    if zip_source is None:
         return None
     try:
-        return zipfile.ZipFile(io.BytesIO(zip_bytes))
+        return zipfile.ZipFile(zip_source)
     except zipfile.BadZipFile:
         return None
 
@@ -123,10 +125,10 @@ def _save_image_from_zip(
 
 
 def import_products(
-    db: Session, csv_bytes: bytes, zip_bytes: bytes | None, created_by: int
+    db: Session, csv_bytes: bytes, zip_source: BinaryIO | None, created_by: int
 ) -> BulkImportResult:
     rows = _read_csv_rows(csv_bytes)
-    zf = _open_zip(zip_bytes)
+    zf = _open_zip(zip_source)
     categories_by_name = {
         c.name.strip(): c
         for c in db.query(Category).filter(Category.deleted_at.is_(None)).all()
@@ -171,6 +173,10 @@ def import_products(
                     errors.append(
                         {"row": index, "message": f"照片「{image_filename}」在 ZIP 裡找不到,商品已建立但無照片"}
                     )
+                elif zf.getinfo(entry_name).file_size > MAX_IMAGE_BYTES:
+                    errors.append(
+                        {"row": index, "message": f"照片「{image_filename}」超過 15MB,商品已建立但無照片"}
+                    )
                 else:
                     saved = _save_image_from_zip(zf, entry_name, "products", product.id)
                     if saved:
@@ -198,10 +204,10 @@ def import_products(
 
 
 def import_materials(
-    db: Session, csv_bytes: bytes, zip_bytes: bytes | None, created_by: int
+    db: Session, csv_bytes: bytes, zip_source: BinaryIO | None, created_by: int
 ) -> BulkImportResult:
     rows = _read_csv_rows(csv_bytes)
-    zf = _open_zip(zip_bytes)
+    zf = _open_zip(zip_source)
 
     created = 0
     errors: list[dict] = []
@@ -238,6 +244,10 @@ def import_materials(
                 if entry_name is None:
                     errors.append(
                         {"row": index, "message": f"照片「{image_filename}」在 ZIP 裡找不到,布料已建立但無照片"}
+                    )
+                elif zf.getinfo(entry_name).file_size > MAX_IMAGE_BYTES:
+                    errors.append(
+                        {"row": index, "message": f"照片「{image_filename}」超過 15MB,布料已建立但無照片"}
                     )
                 else:
                     saved = _save_image_from_zip(zf, entry_name, "materials", material.id)

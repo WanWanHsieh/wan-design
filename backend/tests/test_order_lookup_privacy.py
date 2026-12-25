@@ -24,7 +24,7 @@ def order(client, db):
 
 
 def test_lookup_masks_phone_and_address(client, order):
-    response = client.get(f"{ORDERS}/lookup", params=WHO)
+    response = client.post(f"{ORDERS}/lookup", json=WHO)
     assert response.status_code == 200
     [found] = response.json()
     assert (found["phone"], found["shipping_address"]) == ("0912***678", "台北市大安區***")
@@ -40,12 +40,17 @@ def test_lookup_masks_phone_and_address(client, order):
 
 def test_lookup_still_needs_exact_name_and_phone(client, order):
     for wrong in ({"real_name": "王大明"}, {"phone": "0912***678"}):
-        assert client.get(f"{ORDERS}/lookup", params=WHO | wrong).status_code == 404
+        assert client.post(f"{ORDERS}/lookup", json=WHO | wrong).status_code == 404
+
+
+def test_lookup_does_not_accept_personal_data_in_url(client, order):
+    assert client.get(f"{ORDERS}/lookup", params=WHO).status_code == 405
+    assert client.post(f"{ORDERS}/lookup", params=WHO).status_code == 422
 
 
 def test_store_pickup_has_no_address(client, db):
     client.post(ORDERS, json=order_payload(item(make_stock_product(db))))
-    [found] = client.get(f"{ORDERS}/lookup", params=WHO).json()
+    [found] = client.post(f"{ORDERS}/lookup", json=WHO).json()
     assert (found["shipping_address"], found["shipping_store_code"]) == (None, "12345")
 
 

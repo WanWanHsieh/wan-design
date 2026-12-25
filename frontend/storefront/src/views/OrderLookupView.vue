@@ -48,8 +48,9 @@ async function handleSearch() {
   searched.value = true
   loading.value = true
   try {
-    const { data } = await apiClient.get<OrderResult[]>('/api/v1/storefront/orders/lookup', {
-      params: { real_name: realName.value.trim(), phone: phone.value.trim() },
+    const { data } = await apiClient.post<OrderResult[]>('/api/v1/storefront/orders/lookup', {
+      real_name: realName.value.trim(),
+      phone: phone.value.trim(),
     })
     results.value = data
   } catch (e) {

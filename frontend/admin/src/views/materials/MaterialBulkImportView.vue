@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { apiClient } from '../../api/client'
+import { MAX_CSV_MB, MAX_ZIP_MB, importSizeError } from '../../utils/importLimits'
 
 const router = useRouter()
 const csvFile = ref<File | null>(null)
@@ -35,6 +36,11 @@ function handleZipChange(event: Event) {
 async function handleSubmit() {
   if (!csvFile.value) {
     ElMessage.error('請選擇 CSV 檔案')
+    return
+  }
+  const sizeError = importSizeError(csvFile.value, zipFile.value)
+  if (sizeError) {
+    ElMessage.error(sizeError)
     return
   }
   submitting.value = true
@@ -76,10 +82,10 @@ async function handleSubmit() {
 
     <el-card>
       <el-form label-position="top">
-        <el-form-item label="CSV 檔案">
+        <el-form-item :label="`CSV 檔案(上限 ${MAX_CSV_MB}MB)`">
           <input type="file" accept=".csv" @change="handleCsvChange" />
         </el-form-item>
-        <el-form-item label="照片 ZIP(選填)">
+        <el-form-item :label="`照片 ZIP(選填,上限 ${MAX_ZIP_MB}MB)`">
           <input type="file" accept=".zip" @change="handleZipChange" />
         </el-form-item>
         <el-button type="primary" :loading="submitting" @click="handleSubmit">開始匯入</el-button>

@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
+from app.api.upload_limits import BodySizeLimitMiddleware
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.db.session import engine
@@ -14,6 +15,8 @@ settings.check_jwt_secret()
 
 app = FastAPI(title="Shopping Site API", version="0.1.0")
 
+# 要加在 CORS 之前(後加的在外層),被擋下的回應才會帶 CORS 標頭
+app.add_middleware(BodySizeLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
