@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_admin_user, get_db, require_permission
+from app.api.upload_limits import check_import_files
 from app.schemas.bulk_import import BulkImportResult
 from app.schemas.material import (
     MaterialCreate,
@@ -87,9 +88,10 @@ def bulk_import_materials(
     db: Session = Depends(get_db),
     admin_user=Depends(get_current_admin_user),
 ):
+    check_import_files(csv_file, zip_file)
     csv_bytes = csv_file.file.read()
-    zip_bytes = zip_file.file.read() if zip_file is not None else None
-    return bulk_import_service.import_materials(db, csv_bytes, zip_bytes, admin_user.id)
+    zip_source = zip_file.file if zip_file is not None else None
+    return bulk_import_service.import_materials(db, csv_bytes, zip_source, admin_user.id)
 
 
 @router.post(
@@ -140,7 +142,7 @@ def upload_material_image(
     if extension not in ALLOWED_IMAGE_EXTENSIONS:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Unsupported image type")
 
-    contents = file.file.read()
+    contents = file.file.read(MAX_IMAGE_BYTES + 1)
     if len(contents) > MAX_IMAGE_BYTES:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Image exceeds 15MB limit")
 

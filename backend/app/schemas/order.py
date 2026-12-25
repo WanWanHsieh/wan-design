@@ -53,6 +53,11 @@ class OrderItemCompletionUpdate(BaseModel):
     is_completed: bool
 
 
+class OrderLookupIn(BaseModel):
+    real_name: str = Field(min_length=1, max_length=100)
+    phone: str = Field(min_length=1, max_length=50)
+
+
 class OrderMergeIn(BaseModel):
     secondary_order_id: int
 
