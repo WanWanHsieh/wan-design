@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;600&family=Klee+One:wght@400;600&display=swap");
 
 @theme {
   --color-cream: #fbf6ef;
@@ -14,7 +13,6 @@
   --color-beige: #eae0d3;
 
   --font-display: "Zen Maru Gothic", "Noto Sans TC", sans-serif;
-  --font-accent: "Klee One", "Zen Maru Gothic", "Noto Sans TC", sans-serif;
 }
 
 body {
