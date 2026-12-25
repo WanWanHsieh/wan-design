@@ -3,9 +3,9 @@
 import re
 from datetime import UTC, datetime, timedelta
 
+import jwt
 import pytest
 from factories import PASSWORD, auth_header, make_admin
-from jose import jwt
 from sqlalchemy import event
 from sqlalchemy.dialects import postgresql
 
@@ -110,6 +110,12 @@ def _forged(admin_id, secret=None, **claims):
     return jwt.encode(payload, secret or settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 
+def _unsigned(admin_id):
+    """宣稱不需要簽章(alg=none)的憑證。"""
+    claims = jwt.decode(_forged(admin_id), options={"verify_signature": False})
+    return jwt.encode(claims, None, algorithm="none")
+
+
 @pytest.mark.parametrize(
     "make_token",
     [
@@ -118,8 +124,18 @@ def _forged(admin_id, secret=None, **claims):
         lambda i: _forged(i, type="refresh"),
         lambda i: create_access_token("customer", i),
         lambda i: "garbage",
+        _unsigned,
+        lambda i: _forged(i, sub="not-a-number"),
     ],
-    ids=["wrong-signature", "expired", "wrong-type", "customer-token", "garbage"],
+    ids=[
+        "wrong-signature",
+        "expired",
+        "wrong-type",
+        "customer-token",
+        "garbage",
+        "unsigned",
+        "bad-subject",
+    ],
 )
 def test_bad_access_tokens_are_rejected(client, db, make_token):
     admin = make_admin(db, "orders.read")
