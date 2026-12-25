@@ -134,7 +134,7 @@ docker compose -p shopping-site exec backend python -m app.db.init_db
 cd backend
 python -m venv .venv
 ./.venv/Scripts/activate   # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+pip install --require-hashes -r requirements-dev.txt
 alembic upgrade head
 python -m app.db.init_db
 uvicorn app.main:app --reload
@@ -151,15 +151,25 @@ cd frontend/admin && npm install && npm run dev
 
 ```bash
 cd backend
-pip install -e ".[dev]"
+pip install --require-hashes -r requirements-dev.txt
 pytest
+```
+
+### 更新後端套件
+
+套件版本固定在 `backend/requirements.txt`（正式環境）與 `backend/requirements-dev.txt`（多了測試工具）。
+改了 `pyproject.toml` 或要升級套件時，在 `backend` 用 [uv](https://docs.astral.sh/uv/) 重新產生，兩個都要更新（要升級就在兩行都加 `--upgrade`）：
+
+```bash
+uv pip compile pyproject.toml --universal --python-version 3.12 --generate-hashes --no-annotate -o requirements.txt
+uv pip compile pyproject.toml --universal --python-version 3.12 --generate-hashes --no-annotate --extra dev -c requirements.txt -o requirements-dev.txt
 ```
 
 測試不會讀 `backend/.env`，預設使用暫存的 SQLite，LINE／Email／R2 都換成假的。
 要改用本機 PostgreSQL，請設定 `TEST_DATABASE_URL`：主機必須是 localhost，資料庫名稱要以 `test_` 開頭或 `_test` 結尾，否則測試會直接中止。
 **測試會清空該資料庫的資料表。**
 
-push 到 `main` 或開 PR 時，GitHub Actions 會跑後端 pytest 和兩個前端的 build（`.github/workflows/test.yml`）。
+push 到 `main` 或開 PR 時，GitHub Actions 會跑後端 pytest、後端映像檔的建置與啟動檢查，以及兩個前端的 build（`.github/workflows/test.yml`）。
 
 ## 已知限制與後續規劃
 
